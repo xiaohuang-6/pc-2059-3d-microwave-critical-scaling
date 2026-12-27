@@ -1,0 +1,405 @@
+{
+  "schema": "pc-2059-datasets/1",
+  "goicoechea_2026_fig4": {
+    "source": "arXiv:2606.04897v1 figure_4.pdf vector content stream",
+    "provenance": "extracted_from_vector_pdf",
+    "panel_A_experiment": {
+      "phi_nominal": 0.6,
+      "z_source_cm": 3.0,
+      "horn_insertion_cm": 1.5,
+      "w0_printed_cm": 1.46,
+      "material": "irregular aluminum particles, typical radius ~2 mm, f0=22.25 GHz (K-band 18-26 GHz)",
+      "calibration_max_resid_x_cm": 0.0,
+      "calibration_max_resid_y_cm2": 0.000193,
+      "points": [
+        {
+          "L_cm": 6.0,
+          "L_raw_cm": 6.0,
+          "w2_inf_cm2": 4.54372,
+          "w2_bar_mid_cm2": 4.54355,
+          "w2_lo_cm2": 4.18034,
+          "w2_hi_cm2": 4.90675,
+          "sigma_cm2": 0.3632,
+          "bar_center_diff_cm2": 0.000172
+        },
+        {
+          "L_cm": 7.0,
+          "L_raw_cm": 7.0,
+          "w2_inf_cm2": 6.29084,
+          "w2_bar_mid_cm2": 6.29101,
+          "w2_lo_cm2": 5.72023,
+          "w2_hi_cm2": 6.86178,
+          "sigma_cm2": 0.57077,
+          "bar_center_diff_cm2": 0.000172
+        },
+        {
+          "L_cm": 8.0,
+          "L_raw_cm": 8.0,
+          "w2_inf_cm2": 7.22783,
+          "w2_bar_mid_cm2": 7.22783,
+          "w2_lo_cm2": 6.7114,
+          "w2_hi_cm2": 7.74425,
+          "sigma_cm2": 0.51643,
+          "bar_center_diff_cm2": 0.0
+        },
+        {
+          "L_cm": 9.0,
+          "L_raw_cm": 8.9998,
+          "w2_inf_cm2": 9.51531,
+          "w2_bar_mid_cm2": 9.51531,
+          "w2_lo_cm2": 8.79097,
+          "w2_hi_cm2": 10.23965,
+          "sigma_cm2": 0.72434,
+          "bar_center_diff_cm2": 0.0
+        },
+        {
+          "L_cm": 10.0,
+          "L_raw_cm": 10.0,
+          "w2_inf_cm2": 10.77692,
+          "w2_bar_mid_cm2": 10.77713,
+          "w2_lo_cm2": 10.0748,
+          "w2_hi_cm2": 11.47947,
+          "sigma_cm2": 0.70233,
+          "bar_center_diff_cm2": 0.000215
+        }
+      ]
+    },
+    "panel_B_fdtd_pec": {
+      "phi_nominal": 0.6,
+      "z_source_cm": 3.0,
+      "z_detect_offset_from_back_cm": 1.5,
+      "r_sphere_cm": 0.185,
+      "f0_GHz": 22.0,
+      "fwhm_smooth_cm": 2.4,
+      "w0_printed_combined_cm": "sqrt(0.25^2 + 1.46^2)",
+      "realizations_note": "10 for L=5,6,8 cm; 20 for L=10,12 cm",
+      "calibration_max_resid_x_cm": 0.000194,
+      "calibration_max_resid_y_cm2": 0.000388,
+      "points": [
+        {
+          "L_cm": 5.0,
+          "L_raw_cm": 5.0,
+          "w2_inf_cm2": 5.02068,
+          "w2_bar_mid_cm2": 5.02039,
+          "w2_lo_cm2": 4.63448,
+          "w2_hi_cm2": 5.40629,
+          "sigma_cm2": 0.3859,
+          "bar_center_diff_cm2": 0.000299
+        },
+        {
+          "L_cm": 6.0,
+          "L_raw_cm": 6.0,
+          "w2_inf_cm2": 8.03427,
+          "w2_bar_mid_cm2": 8.03434,
+          "w2_lo_cm2": 7.23394,
+          "w2_hi_cm2": 8.83474,
+          "sigma_cm2": 0.8004,
+          "bar_center_diff_cm2": 7.5e-05
+        },
+        {
+          "L_cm": 8.0,
+          "L_raw_cm": 7.9998,
+          "w2_inf_cm2": 11.1833,
+          "w2_bar_mid_cm2": 11.18337,
+          "w2_lo_cm2": 10.35385,
+          "w2_hi_cm2": 12.0129,
+          "sigma_cm2": 0.82952,
+          "bar_center_diff_cm2": 7.5e-05
+        },
+        {
+          "L_cm": 10.0,
+          "L_raw_cm": 10.0,
+          "w2_inf_cm2": 13.58622,
+          "w2_bar_mid_cm2": 13.58682,
+          "w2_lo_cm2": 12.8413,
+          "w2_hi_cm2": 14.33233,
+          "sigma_cm2": 0.74552,
+          "bar_center_diff_cm2": 0.000597
+        },
+        {
+          "L_cm": 12.0,
+          "L_raw_cm": 12.0,
+          "w2_inf_cm2": 18.1225,
+          "w2_bar_mid_cm2": 18.1225,
+          "w2_lo_cm2": 16.60398,
+          "w2_hi_cm2": 19.64101,
+          "sigma_cm2": 1.51851,
+          "bar_center_diff_cm2": 0.0
+        }
+      ]
+    },
+    "note_on_low_phi_sample": {
+      "phi_nominal": 0.15,
+      "morphology": "aluminum flakes (3x1x0.1 mm) mixed with polystyrene spheres (r=1 mm, n~1.6)",
+      "regime": "diffusive",
+      "D_cm2_per_ns": 0.85,
+      "comparability": "distinct scatterer morphology and composite host from phi=0.60 irregular particles"
+    }
+  },
+  "yamilov_2025_prl_table1": {
+    "source": "arXiv:2408.04853v1 (Phys. Rev. Lett. 134, 046302 (2025)) Table I, p. 2",
+    "provenance": "verbatim_from_opened_pdf",
+    "model": "overlapping PEC spheres, L x L x L cube, lambda_0=650 nm, L/lambda_0 in {3,5,7}",
+    "rows": [
+      {
+        "r_nm": 25,
+        "f": 0.48,
+        "nu": 1.4,
+        "nu_err": 0.4,
+        "kcr_c": 0.22,
+        "kcr_c_err": 0.01,
+        "ln_gtilde_c": -1.7,
+        "ln_gtilde_c_err": 0.4,
+        "g_c": 0.4,
+        "g_c_err": 0.01
+      },
+      {
+        "r_nm": 50,
+        "f": 0.55,
+        "nu": 1.5,
+        "nu_err": 0.5,
+        "kcr_c": 0.44,
+        "kcr_c_err": 0.02,
+        "ln_gtilde_c": -2.4,
+        "ln_gtilde_c_err": 0.6,
+        "g_c": 0.27,
+        "g_c_err": 0.01
+      },
+      {
+        "r_nm": 75,
+        "f": 0.61,
+        "nu": 1.6,
+        "nu_err": 0.7,
+        "kcr_c": 0.66,
+        "kcr_c_err": 0.03,
+        "ln_gtilde_c": -2.7,
+        "ln_gtilde_c_err": 0.7,
+        "g_c": 0.23,
+        "g_c_err": 0.01
+      },
+      {
+        "r_nm": 100,
+        "f": 0.67,
+        "nu": 1.5,
+        "nu_err": 0.7,
+        "kcr_c": 0.93,
+        "kcr_c_err": 0.05,
+        "ln_gtilde_c": -2.8,
+        "ln_gtilde_c_err": 0.6,
+        "g_c": 0.24,
+        "g_c_err": 0.01
+      }
+    ],
+    "reported_mean_nu": 1.5,
+    "reported_mean_nu_sem": 0.3
+  },
+  "yamilov_2023_natphys_benchmarks": {
+    "source": "arXiv:2203.02842v2 (Nat. Phys. 19, 1308-1313 (2023))",
+    "provenance": "verbatim_from_opened_pdf",
+    "points": [
+      {
+        "label": "PEC_r50_loc",
+        "r_cm": 5e-06,
+        "lambda0_cm": 6.5e-05,
+        "f": 0.48,
+        "material": "PEC",
+        "regime_reported": "localized"
+      },
+      {
+        "label": "PEC_r50_diff",
+        "r_cm": 5e-06,
+        "lambda0_cm": 6.5e-05,
+        "f": 0.15,
+        "material": "PEC",
+        "regime_reported": "diffusive"
+      },
+      {
+        "label": "PEC_r50_kl1_onset",
+        "r_cm": 5e-06,
+        "lambda0_cm": 6.5e-05,
+        "f_lo": 0.25,
+        "f_hi": 0.33,
+        "material": "PEC",
+        "regime_reported": "k_ell_s=1_crossing"
+      },
+      {
+        "label": "Al_microwave_Fig4e_loc",
+        "r_cm": 0.28,
+        "f0_GHz": 20.0,
+        "f": 0.6,
+        "sigma0_S_per_m": 38000.0,
+        "material": "defective_Al",
+        "regime_reported": "localized"
+      },
+      {
+        "label": "Al_microwave_Fig4e_diff",
+        "r_cm": 0.28,
+        "f0_GHz": 20.0,
+        "f": 0.35,
+        "sigma0_S_per_m": 38000.0,
+        "material": "defective_Al",
+        "regime_reported": "diffusive"
+      }
+    ]
+  },
+  "slevin_ohtsuki_benchmarks": {
+    "njp_2014_1307_4483v4": {
+      "provenance": "verbatim_from_opened_pdf",
+      "box_irrel": {
+        "W_c": 16.536,
+        "W_c_ci95": [
+          16.531,
+          16.543
+        ],
+        "Gamma_c": 1.7339,
+        "Gamma_c_ci95": [
+          1.7314,
+          1.7371
+        ],
+        "nu": 1.573,
+        "nu_ci95": [
+          1.562,
+          1.582
+        ],
+        "y": -3.3,
+        "y_ci95": [
+          -3.9,
+          -2.8
+        ],
+        "N_D": 248,
+        "chi2_min": 239
+      },
+      "normal_irrel": {
+        "W_c": 21.293,
+        "W_c_ci95": [
+          21.287,
+          21.304
+        ],
+        "Gamma_c": 1.7371,
+        "Gamma_c_ci95": [
+          1.7351,
+          1.7411
+        ],
+        "nu": 1.566,
+        "nu_ci95": [
+          1.549,
+          1.576
+        ],
+        "y": -3.1,
+        "y_ci95": [
+          -4.0,
+          -2.1
+        ],
+        "N_D": 328,
+        "chi2_min": 317
+      },
+      "cauchy_irrel": {
+        "W_c": 4.2707,
+        "W_c_ci95": [
+          4.268,
+          4.2731
+        ],
+        "Gamma_c": 1.7318,
+        "Gamma_c_ci95": [
+          1.7266,
+          1.736
+        ],
+        "nu": 1.576,
+        "nu_ci95": [
+          1.546,
+          1.594
+        ],
+        "y": -2.0,
+        "y_ci95": [
+          -2.4,
+          -1.7
+        ],
+        "N_D": 328,
+        "chi2_min": 318
+      },
+      "universality_table": {
+        "3D_orthogonal": {
+          "nu": 1.571,
+          "ci95": [
+            1.563,
+            1.579
+          ]
+        },
+        "3D_unitary": {
+          "nu": 1.43,
+          "ci95": [
+            1.39,
+            1.47
+          ]
+        },
+        "3D_symplectic": {
+          "nu": 1.375,
+          "ci95": [
+            1.359,
+            1.391
+          ]
+        }
+      }
+    },
+    "jpsj_2018_1805_11781": {
+      "provenance": "verbatim_from_opened_pdf",
+      "all_data": {
+        "nu": 1.572,
+        "nu_ci95": [
+          1.566,
+          1.577
+        ],
+        "nu_se": 0.003,
+        "Gamma_c": 1.7372,
+        "Gamma_c_ci95": [
+          1.7359,
+          1.7384
+        ],
+        "W_c": 16.543,
+        "W_c_ci95": [
+          16.541,
+          16.545
+        ],
+        "N_D": 117,
+        "N_P": 7,
+        "chi2": 112.1,
+        "p": 0.5
+      },
+      "restricted_L": {
+        "nu": 1.575,
+        "nu_ci95": [
+          1.567,
+          1.583
+        ],
+        "Gamma_c": 1.74,
+        "Gamma_c_ci95": [
+          1.738,
+          1.742
+        ],
+        "W_c": 16.546,
+        "W_c_ci95": [
+          16.543,
+          16.549
+        ],
+        "N_D": 77,
+        "N_P": 7,
+        "chi2": 59.8,
+        "p": 0.8
+      }
+    }
+  },
+  "hu_2008_ultrasound_benchmark": {
+    "source": "arXiv:0805.1502v2 (Nat. Phys. 4, 945-948 (2008))",
+    "provenance": "verbatim_from_opened_pdf",
+    "material": "brazed aluminum beads (diameter 4.11 +/- 0.03 mm), volume fraction ~55%",
+    "frequency_MHz": 2.4,
+    "k_ell": 1.8,
+    "L_mm_range": [
+      8.3,
+      23.5
+    ],
+    "xi_mm_L14p5": 15.0,
+    "xi_mm_L23p5": 7.0,
+    "note": "Single nominal volume fraction (~55%); no phi-scaling exponent extracted."
+  }
+}

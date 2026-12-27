@@ -1,0 +1,144 @@
+{
+  "schema": "pc-2059-primary-sources-audit/1",
+  "policy": "Zero hardcoded verified/confirmed booleans. Every entry in checked_by_calculation stores explicit numeric printed vs computed values for live recomputation in verify.py; manual_reading_only holds statements read from opened PDFs/e-print sources that cannot be reproduced solely by closed-form calculation without private author code or raw experimental archives.",
+  "disjointness_from_PC1232_11087": "Excludes PC-1232 theorems (uniform-loss Laplace shift, telegrapher distortion, broadband covariance pseudo-arrest, fluorescence floor, flux PR rational formula 4u^2/(2u+1), E1 Jensen bound, SM Eq. (S4) Cobus cutoff derivation, ADE-Yee FDTD, Zenodo 20937859 dielectric reanalysis, arXiv:2203 CGS switch, arXiv:2408 Table I '+' / Eq. (3) extra r / Bevington 2x).",
+  "checked_by_calculation": [
+    {
+      "id": "audit_2606_eqS4_nu_sct",
+      "source": "arXiv:2606.04897v1 SM Eq. (S4), PDF p. S3",
+      "quantity": "Leading pole exponent and residue of xi/ell = 6*(kl)^2/(1-(kl)^4) as eps = 1 - kl -> 0+",
+      "printed_expression": "xi = 6 * ell * (k*ell)^2 / (1 - (k*ell)^4)",
+      "computed_leading_term": "3/(2*eps)",
+      "computed_nu_SCT": 1,
+      "reference_nu_3DO": 1.572,
+      "finding_type": "exact_scaling_exponent_contrast"
+    },
+    {
+      "id": "audit_2606_fig4A_horn_depth",
+      "source": "arXiv:2606.04897v1 Fig. 4A (vector PDF figure_4.pdf) and Eq. (2), p. 5",
+      "quantity": "Goodness-of-fit chi2 of constant-xi fit with z_det=L (Delta z = L - 3.0 cm) vs horn-tip z_det=L-1.5 cm (Delta z = L - 4.5 cm) at fixed w0 = 1.46 cm",
+      "printed_xi_range_cm": [0.45, 0.65],
+      "printed_w0_cm": 1.46,
+      "computed_chi2_z3p0_dof4": 8.42235,
+      "computed_p_z3p0": 0.07728,
+      "computed_xi_z3p0_cm": 0.55661,
+      "computed_chi2_eq2_z4p5_dof4": 1.59706,
+      "computed_p_eq2_z4p5": 0.80932,
+      "computed_xi_eq2_z4p5_cm": 0.83263,
+      "computed_chi2_eqS12_z4p5_dof4": 1.6216,
+      "computed_p_eqS12_z4p5": 0.80491,
+      "computed_xi_eqS12_z4p5_cm": 0.71072,
+      "finding_type": "effective_detection_plane_sensitivity"
+    },
+    {
+      "id": "audit_2606_fig4B_small_L",
+      "source": "arXiv:2606.04897v1 Fig. 4B (vector PDF figure_4.pdf) and SM Eq. (S12), PDF p. S5",
+      "quantity": "Constant-xi fit to FDTD PEC points (L=5,6,8,10,12 cm) with w0 = sqrt(0.25^2 + 1.46^2) vs power-law xi_eff(L) and excluding L=5,6 cm",
+      "printed_xi_range_cm": [0.8, 1.2],
+      "computed_chi2_all5_dof4": 10.62099,
+      "computed_p_all5": 0.03117,
+      "computed_eta_powerlaw": -0.37749,
+      "computed_chi2_drop_L5_L6_dof2": 2.08313,
+      "computed_p_drop_L5_L6": 0.3529,
+      "finding_type": "opposite_sign_finite_size_trend"
+    },
+    {
+      "id": "audit_2408_phase_boundary_vs_2203_2606",
+      "source": "arXiv:2408.04853v1 Table I (PDF p. 2) vs arXiv:2203.02842v2 Fig. 3/4e vs arXiv:2606.04897v1 SM p. S5",
+      "quantity": "Dimensionless size parameter kr = (2*pi*f0/c)*r compared against WLS linear fit k_c*r = a + b*f of 2408 Table I",
+      "printed_2408_points": [[0.48, 0.22], [0.55, 0.44], [0.61, 0.66], [0.67, 0.93]],
+      "computed_2408_kcr_at_f0p60": 0.6319,
+      "computed_kr_2606_fdtd": 0.85301,
+      "computed_kr_2606_exp": 0.93265,
+      "computed_kr_2203_fig4e_al": 1.17367,
+      "computed_kr_2203_pec_r50_f0p48": 0.48332,
+      "finding_type": "conditional_cross_paper_volume_fraction_convention_discrepancy"
+    },
+    {
+      "id": "audit_2203_beta_g_root",
+      "source": "arXiv:2203.02842v2 main text p. 5 (beta(g) = 2 - (1+g)*ln(1 + 1/g))",
+      "quantity": "Exact root beta(g_c) = 0 and large-g asymptotic expansion",
+      "computed_g_c_root": "0.2550009749",
+      "printed_2408_mean_gc_r50_75_100": 0.24667,
+      "computed_large_g_series": "1 - 1/(2*g) + 1/(6*g^2) - 1/(12*g^3)",
+      "finding_type": "exact_root_agreement_with_prl2025_gc"
+    },
+    {
+      "id": "audit_2408_eq4_5_cumulants_4th",
+      "source": "arXiv:2408.04853v1 Eqs. (4)-(5), PDF p. 4",
+      "quantity": "Exact 1st through 4th cumulants of normalized transmission s_a = T_a/<T_a>",
+      "computed_kappa1": "1",
+      "computed_kappa2_g": "2/3",
+      "computed_kappa3_g2": "16/15",
+      "computed_kappa4_g3": "96/35",
+      "finding_type": "exact_higher_cumulant_certificate"
+    },
+    {
+      "id": "audit_1212_atas_ratios",
+      "source": "arXiv:1212.5611v2 (PRL 110, 084101 (2013)) Table I and Eq. (6)",
+      "quantity": "Exact normalization, inversion symmetry, and mean <r_tilde> for Poisson and Wigner-like surmises (beta=1,2,4)",
+      "printed_Poisson_rtilde": 0.38629,
+      "printed_GOE_W_rtilde": 0.53590,
+      "printed_GUE_W_rtilde": 0.60266,
+      "printed_GSE_W_rtilde": 0.67617,
+      "computed_Poisson_exact": "2*log(2) - 1",
+      "computed_GOE_W_exact": "4 - 2*sqrt(3)",
+      "finding_type": "exact_rmt_benchmark_certificate"
+    },
+    {
+      "id": "audit_1307_1805_dof_chi2",
+      "source": "arXiv:1307.4483v4 Table 3-4 (p. 13) and arXiv:1805.11781 Table II (p. 5), Eq. (34)",
+      "quantity": "Exact parameter count N_P = 2 + m1 + m2 + (n1+1)*(n2+1) (Eq. (48)) and chi2/dof p-value consistency",
+      "printed_1805_all_chi2": 112.1,
+      "printed_1805_all_ND": 117,
+      "printed_1805_all_NP": 7,
+      "printed_1805_all_p_mc": 0.5,
+      "computed_1805_all_dof": 110,
+      "computed_1805_all_p_analytic": 0.42638,
+      "printed_1805_nu": 1.572,
+      "printed_1805_nu_se": 0.003,
+      "finding_type": "printed_fss_table_consistency"
+    },
+    {
+      "id": "audit_2606_drude_al_22p25GHz",
+      "source": "arXiv:2606.04897v1 SM p. S2 (penetration depth ~0.1 um statement) and arXiv:2203.02842v2 SI Sec. 5.1",
+      "quantity": "Exact SI skin depth delta_s = sqrt(2/(omega*mu0*sigma0)) of crystalline Al (sigma0 = 3.8e7 S/m) at f0 = 22.25 GHz",
+      "printed_2606_skin_depth_note_um": 0.1,
+      "computed_crystalline_Al_delta_s_um": 0.54735,
+      "computed_defective_Al_delta_s_um": 17.30866,
+      "finding_type": "order_of_magnitude_note_still_sub_micron"
+    }
+  ],
+  "manual_reading_only": [
+    {
+      "id": "manual_2606_ref41_placeholder_doi",
+      "source": "arXiv:2606.04897v1 PDF p. 14 Ref. (41) and p. 16 Data and materials availability",
+      "statement": "Data repository citation prints placeholder 'Repository name (2026), doi:10.1000.dataset-DOI'; no live dataset archive was located on Zenodo or HAL as of 2026-12-27."
+    },
+    {
+      "id": "manual_2606_two_phi_morphology",
+      "source": "arXiv:2606.04897v1 main text 'Samples and experiments' and SM 'Experiments'",
+      "statement": "Reports only two filling fractions: phi=15% machined Al flakes (3x1x0.1 mm) mixed with polystyrene spheres (r=1 mm, n~1.6) vs phi=60% irregular Al particles (typical radius ~2 mm). Conclusion explicitly defers multi-phi finite-size scaling and critical-exponent measurement to future work."
+    },
+    {
+      "id": "manual_2606_surface_wave_insertion",
+      "source": "arXiv:2606.04897v1 main text p. 3 and SM p. S6",
+      "statement": "Source embedded 3 cm inside the sample; receiving horn inserted 1.5 cm inside the sample. SM p. S6 states microwave field still propagates through disordered material inside the horn so detection is treated as at z=L in Eq. (2), while FDTD detects strictly at z=L-1.5 cm."
+    },
+    {
+      "id": "manual_0707_evers_mirlin_1loop",
+      "source": "arXiv:0707.4378v1 (Rev. Mod. Phys. 80, 1355 (2008)) Sec. II.B.3 (rmp-generalities.v2.tex)",
+      "statement": "Notes 1-loop (2+epsilon)-expansion yields nu = 1/epsilon = 1 in 3D, contrasting with numerical 3D orthogonal nu ~ 1.57 +/- 0.02 (citing Slevin & Ohtsuki 1999)."
+    },
+    {
+      "id": "manual_0805_hu_ultrasound_single_phi",
+      "source": "arXiv:0805.1502v2 (Nat. Phys. 4, 945-948 (2008))",
+      "statement": "Single nominal volume fraction (~55% brazed Al beads, diameter 4.11 +/- 0.03 mm) with xi ~ 15 mm (L=14.5 mm) and xi ~ 7 mm (L=23.5 mm) attributed to sample-to-sample microstructure variations near k*ell=1.8; no phi-scaling curve."
+    },
+    {
+      "id": "manual_tidy3d_private_scripts",
+      "source": "arXiv:2203.02842v2, arXiv:2408.04853v1, arXiv:2606.04897v1",
+      "statement": "Underlying Tidy3D sphere-packing generation scripts and raw field arrays are not published; therefore the cross-paper (f, k_c*r) discrepancy cannot be uniquely assigned between nominal vs overlap-corrected volume fraction, geometry/BC differences, or finite-size crossover."
+    }
+  ]
+}
