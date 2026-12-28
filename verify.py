@@ -4,7 +4,7 @@
 Refuses Python optimization (-O / __debug__ == False) with exit code 2.
 Supports:
   bash verify.sh                 # Full verification + C++17 compile/check + SUMMARY_JSON
-  bash verify.sh --run-tamper    # Also executes isolated tamper-rejection test suite (27 tests)
+  bash verify.sh --run-tamper    # Also executes isolated tamper-rejection test suite (29 tests)
 """
 from __future__ import annotations
 
@@ -151,15 +151,50 @@ def verify_analytics(certs: dict, ds: dict, audit: dict) -> dict:
             if abs(rho12 - row["rho_phic_nu"]) > 1e-3:
                 fail(f"FISHER_CORR_MISMATCH: {row['design']} expected {row['rho_phic_nu']} got {rho12}")
 
-    # 1c. Absorption-masking effective exponent theorem
+    # 1c. Absorption-masking local logarithmic derivative identity & TMM absorption diagnostic
     dphi, La = sp.symbols("dphi La", positive=True)
     xi_expr = sp.exp(a0) * dphi**(-nu)
     nu_eff = sp.simplify(dphi * sp.diff(sp.log(1 / xi_expr + 1 / La), dphi))
     if sp.simplify(nu_eff - nu / (1 + xi_expr / La)) != 0:
         fail("ABS_MASK_IDENTITY_MISMATCH")
-    r_sct = 1.572 - 1.0
-    if abs(1.572 / (1.0 + r_sct) - 1.0) > 1e-12:
-        fail("ABS_MASK_MIMIC_MISMATCH")
+    r_nu1 = 1.572 - 1.0
+    if abs(1.572 / (1.0 + r_nu1) - 1.0) > 1e-12:
+        fail("ABS_MASK_POINT_MISMATCH")
+    am = certs["thm1c_absorption_masking"]
+    if abs(am["xi_over_La_where_nu_eff_equals_1"] - r_nu1) > 1e-6:
+        fail("ABS_MASK_POINT_MISMATCH")
+    am_blob = json.dumps(am).lower()
+    if "mimic" in am_blob or "masquerad" in am_blob:
+        fail("ABS_MASK_FORBIDDEN_CLAIM")
+
+    # Verify eta=0.15 Gamma/L spread and flat profile chi2(W_c) directly from tmm_absorption.csv
+    with open(DATA / "tmm_absorption.csv", newline="", encoding="utf-8") as f:
+        tabs_chk = list(csv.DictReader(f))
+    sub15 = [r for r in tabs_chk if abs(float(r["eta"]) - 0.15) < 1e-9]
+    spreads15 = []
+    for Wv in sorted(set(float(r["W"]) for r in sub15)):
+        vals = [float(r["Gamma"]) / int(r["L"]) for r in sub15 if abs(float(r["W"]) - Wv) < 1e-9]
+        spreads15.append(100.0 * (max(vals) - min(vals)) / float(np.mean(vals)))
+    diag = certs["tmm_absorption_diagnostic"]
+    if abs(max(spreads15) - diag["eta_0p15_Gamma_over_L_rel_spread_pct_range"][1]) > 0.05:
+        fail("ABS_MASK_GAMMA_L_MISMATCH")
+    La15 = np.array([int(r["L"]) for r in sub15], float)
+    Wa15 = np.array([float(r["W"]) for r in sub15], float)
+    Ga15 = np.array([float(r["Gamma"]) for r in sub15], float)
+    sGa15 = np.array([float(r["sigma_Gamma"]) for r in sub15], float)
+    c2_prof = []
+    for row_wc in diag["eta_0p15_profile_chi2_Wc"]:
+        wcf = float(row_wc["W_c_fixed"])
+        rf = least_squares(
+            lambda p, w0=wcf: (p[2] + p[1] * ((Wa15 - w0) / w0) * (La15 ** p[0]) + p[3] * (p[1] * ((Wa15 - w0) / w0) * (La15 ** p[0]))**2 - Ga15) / sGa15,
+            [1.0, 0.01 * wcf, 0.1, 0.0], method="lm", max_nfev=30000,
+        )
+        c2v = float(np.sum(rf.fun**2))
+        if abs(c2v - row_wc["chi2_dof17"]) > 0.05:
+            fail("ABS_MASK_PROFILE_WC_MISMATCH")
+        c2_prof.append(c2v)
+    if (max(c2_prof) - min(c2_prof)) > 0.01 or diag["eta_0p15_profile_chi2_span"] > 0.01:
+        fail("ABS_MASK_PROFILE_WC_MISMATCH")
 
     # 1d. arXiv:2408.04853v1 Eqs. (4)-(5) exact cumulants
     z = sp.Symbol("z", nonnegative=True)
@@ -324,7 +359,9 @@ def verify_analytics(certs: dict, ds: dict, audit: dict) -> dict:
         "sct_laurent_diff_1e12": float(certs["thm1a_sct_eqS4_laurent"]["check_eps_1e-12_abs_diff"]),
         "fisher_K6_crlb_nu_per_siglnxi": certs["thm1b_fisher_design"]["designs"][4]["crlb_nu_per_siglnxi"],
         "fisher_K6_rho_phic_nu": certs["thm1b_fisher_design"]["designs"][4]["rho_phic_nu"],
-        "abs_mask_xi_over_La_nu1": round(r_sct, 6),
+        "abs_mask_xi_over_La_nu1": round(r_nu1, 6),
+        "abs_eta0p15_gamma_L_max_spread_pct": diag["eta_0p15_Gamma_over_L_rel_spread_pct_range"][1],
+        "abs_eta0p15_wc_chi2_span": diag["eta_0p15_profile_chi2_span"],
         "cumulant_k4_coeff": "96/35",
         "atas_poisson_rtilde": round(float(rt_pois), 6),
         "atas_goe_w_rtilde": round(float(rt_goe_w), 6),
@@ -389,6 +426,9 @@ def verify_sim_data(data_dir: Path) -> dict:
     if abs(chi2_1p - sa["fss_1param_all_L"]["chi2"]) > 0.05:
         fail(f"SIM_FSS_1P_MISMATCH: recomputed {chi2_1p} vs stored {sa['fss_1param_all_L']['chi2']}")
 
+    for ab in sa["absorption_masking_tmm"]:
+        if ab["eta"] > 0.0 and ab.get("fit_status") != "rejected_no_crossing_do_not_interpret_Wc_or_nu":
+            fail(f"SIM_ABS_STATUS_MISMATCH: eta={ab['eta']} missing rejected fit_status")
     ir = sa["fss_irrelevant_correction_all_L"]
     return {
         "tmm_n_rows": len(tmm),
@@ -439,7 +479,7 @@ def compile_and_check_cpp(cpp_src: Path) -> dict:
 
 
 def run_tamper_suite(root: Path) -> tuple[int, int]:
-    """27 isolated tamper mutations verifying verify.py catches every defect with expected tag."""
+    """29 isolated tamper mutations verifying verify.py catches every defect with expected tag."""
     tests = []
 
     def mutate_case(name: str, expected_tag: str, mutator):
@@ -484,6 +524,8 @@ def run_tamper_suite(root: Path) -> tuple[int, int]:
     mutate_case("fig4B_sw_tamper", "FIG4B_SW_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["fig4_reanalysis"]["panel_B_fdtd_pec"]["eqS12_z4p5_w0_1p481"].__setitem__("Sw", 2.0)))
     mutate_case("sim_rgf_unit_tamper", "SIM_RGF_UNITARITY_VIOLATION", lambda d: (d / "data/rgf_summary.csv").write_text((d / "data/rgf_summary.csv").read_text().replace("1.99840144432528e-15", "1.0e-5")))
     mutate_case("sim_fss_tamper", "SIM_FSS_1P_MISMATCH", lambda d: edit_json(d / "data/sim_analysis.json", lambda j: j["fss_1param_all_L"].__setitem__("chi2", 10.0)))
+    mutate_case("abs_mask_flat_wc_tamper", "ABS_MASK_PROFILE_WC_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["tmm_absorption_diagnostic"]["eta_0p15_profile_chi2_Wc"][0].__setitem__("chi2_dof17", 10.0)))
+    mutate_case("abs_mask_status_tamper", "SIM_ABS_STATUS_MISMATCH", lambda d: edit_json(d / "data/sim_analysis.json", lambda j: j["absorption_masking_tmm"][-1].__setitem__("fit_status", "valid_crossing")))
 
     passed = 0
     for name, tag, mutator in tests:

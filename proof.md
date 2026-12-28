@@ -55,7 +55,7 @@ These values exhibit strong local collinearity ($\rho(\hat\phi_c, \hat\nu) \in [
 
 If an amplitude-decay measurement yields an apparent inverse decay length $\xi_{\mathrm{meas}}^{-1}(\phi) = \xi(\phi)^{-1} + L_a^{-1}$ with $\xi(\phi) = \xi_0 (\phi - \phi_c)^{-\nu}$ and uniform absorption length $L_a > 0$, then the exact local logarithmic derivative is
 $$\nu_{\mathrm{eff}}(\phi; L_a) \equiv (\phi - \phi_c)\frac{d\ln\xi_{\mathrm{meas}}^{-1}}{d(\phi - \phi_c)} = \frac{\nu}{1 + \xi(\phi)/L_a} < \nu.$$
-SymPy residual is identically zero. As $\phi \to \phi_c^+$, $\xi/L_a \to \infty$ and $\nu_{\mathrm{eff}} \to 0$. At $\nu = 1.572$, **$\nu_{\mathrm{eff}} = 1.000$ identically when $\xi / L_a = 0.572$**, so mild residual absorption can masquerade as mean-field SCT scaling. (Transverse-spreading ratios cancel uniform exponential absorption, which avoids this specific bias provided the measurement remains above the noise floor and free of surface waves and broadband filtering distortion.)
+SymPy residual is identically zero. As $\phi \to \phi_c^+$, $\xi/L_a \to \infty$ and $\nu_{\mathrm{eff}}$ decreases continuously from $\nu$ toward $0$. At $\nu = 1.572$, $\nu_{\mathrm{eff}} = 1.000$ holds **only at the single point $\xi / L_a = 0.572$** (i.e., $L_a \approx 1.75\,\xi$, which is substantial rather than mild absorption), and does not yield a constant mean-field plateau. (Transverse-spreading ratios cancel uniform exponential absorption, which avoids this specific bias provided the measurement remains above the noise floor and free of surface waves and broadband filtering distortion.)
 
 ### 2.4 Theorem 1d: Exact Higher Cumulants of `arXiv:2408.04853v1` Eqs. (4)–(5)
 
@@ -214,19 +214,19 @@ Simple cubic lattice at band center $E = 0$, box disorder $W_i \in [-W/2, W/2]$,
 
 Adding the single leading irrelevant scaling variable reduces $\chi^2$ by $\Delta\chi^2 = 26.93$ (5 dof), restoring goodness of fit from $p = 0.0036$ to $p_{\mathrm{boot}} = 0.1740$ (500/500 converged parametric bootstrap draws). Bootstrap 95% confidence intervals are $\nu \in [1.175, 2.252]$, $W_c \in [16.491, 17.441]$, $\Gamma_c \in [1.715, 4.972]$, $y \in [-5.126, -0.050]$ — honestly illustrating why precision determination of $\nu = 1.572 \pm 0.003$ and $y \approx -3.3$ requires much larger $L$ (`arXiv:1307.4483v4` used $L$ up to 24 at $0.1\%$; `arXiv:1805.11781` used $L$ up to 64).
 
-### 5.2 Absorption-Masking Breakdown in Complex-Energy TMM ($E = i\eta$)
+### 5.2 Breakdown of Single-Parameter Scaling in Complex-Energy TMM ($E = i\eta$)
 
 Running $L \in \{6, 8, 10\}$, $W \in \{14.5, 15.5, 16.0, 16.5, 17.0, 17.5, 18.5\}$ (`tmm_absorption.csv`):
 
-| $\eta$ | Crossing $W_{6,8}$ / $W_{8,10}$ | $\Gamma(W=16.5)$ for $L=6,8,10$ | Naive $\hat{W}_c$ | Naive $\nu_{\mathrm{eff}}$ | $\chi^2$ (dof=16) | $p$ |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 0.000 | 15.93 / 16.56 | 1.709, 1.734, 1.731 | 16.338 | 1.630 | 10.015 | 0.8659 |
-| 0.005 | none / none | 1.833, 1.995, 2.182 | 10.992 | 2.069 | 39.925 | 0.00080 |
-| 0.020 | none / none | 2.131, 2.541, 2.970 | 2.508 | 2.082 | 91.820 | $<10^{-10}$ |
-| 0.060 | none / none | 2.673, 3.370, 4.079 | 0.0003 | 1.435 | 80.920 | $<10^{-10}$ |
-| 0.150 | none / none | 3.441, 4.447, 5.478 | $7.8\times 10^{-5}$ | **0.995** | 54.458 | $4.0\times 10^{-6}$ |
+| $\eta$ | Crossing $W_{6,8}$ / $W_{8,10}$ | $\Gamma(W=16.5)$ ($L=6,8,10$) | $\Gamma/L$ at $W=16.5$ (spread across all $W$) | 1-param FSS $\chi^2$ (dof=16) | $p$ | Fit status |
+| :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 0.000 | 15.93 / 16.56 | 1.709, 1.734, 1.731 | 0.285, 0.217, 0.173 (42.3%–63.8%) | 10.015 | 0.8659 | Valid crossing ($\hat{W}_c = 16.338$, $\hat{\nu} = 1.630$) |
+| 0.005 | none / none | 1.833, 1.995, 2.182 | 0.306, 0.249, 0.218 (30.7%–37.3%) | 39.925 | 0.00080 | Rejected (no crossing; params uninterpreted) |
+| 0.020 | none / none | 2.131, 2.541, 2.970 | 0.355, 0.318, 0.297 (16.7%–18.5%) | 91.820 | $<10^{-10}$ | Rejected (no crossing; params uninterpreted) |
+| 0.060 | none / none | 2.673, 3.370, 4.079 | 0.446, 0.421, 0.408 (7.5%–9.4%) | 80.920 | $<10^{-10}$ | Rejected (no crossing; params uninterpreted) |
+| 0.150 | none / none | 3.441, 4.447, 5.478 | 0.573, 0.556, 0.548 (4.2%–5.0%) | 54.458 | $4.0\times 10^{-6}$ | Rejected (no crossing; $W_c$ undetermined) |
 
-Even $\eta = 0.005$ completely destroys the common crossing point and drives $\chi^2$ from $10.0$ to $39.9$; at $\eta = 0.15$, the naive fit collapses onto an apparent $\nu_{\mathrm{eff}} = 0.995$ mimicking mean-field SCT.
+Even $\eta = 0.005$ removes the size crossing and drives the 1-parameter FSS $\chi^2$ from $10.015$ to $39.925$ ($p = 0.00080$), and all four $\eta > 0$ fits are strongly rejected; accordingly, **no fitted exponents or critical disorders for $\eta > 0$ are retained or interpreted as critical parameters** (withdrawing our earlier `revision-1` statement referencing $\eta = 0.15$ and mean-field scaling). In particular, at $\eta = 0.15$, profile optimization fixing $W_c \in \{10^{-6}, 10^{-5}, 10^{-4}, 10^{-3}\}$ (versus $W_c \approx 16.34$ at $\eta = 0$) leaves the fit essentially unchanged ($\chi^2 = 54.4576$ to $54.4589$, dof $= 17$, $p = 8.37\times 10^{-6}$), while $\Gamma/L$ is nearly independent of $L$ (relative spread $4.2\%\text{--}5.0\%$ across all seven $W$ values, versus $42.3\%\text{--}63.8\%$ at $\eta = 0$). Thus $W_c$ is undetermined and any unconstrained power-law fit near unity merely reflects bulk linear growth $\Gamma \propto L$ from the imaginary energy rather than a critical exponent.
 
 ### 5.3 Exact Fisher–Lee RGF Landauer Transmission (`rgf_summary.csv`)
 

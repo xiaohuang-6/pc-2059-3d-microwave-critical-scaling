@@ -85,6 +85,7 @@
   "absorption_masking_tmm": [
     {
       "eta": 0.0,
+      "fit_status": "valid_crossing",
       "naive_1param_fit": {
         "W_c": 16.3380424037038,
         "alpha1": 0.613366236210871,
@@ -109,6 +110,7 @@
     },
     {
       "eta": 0.005,
+      "fit_status": "rejected_no_crossing_do_not_interpret_Wc_or_nu",
       "naive_1param_fit": {
         "W_c": 10.991516174220523,
         "alpha1": 0.4833329763691244,
@@ -133,6 +135,7 @@
     },
     {
       "eta": 0.02,
+      "fit_status": "rejected_no_crossing_do_not_interpret_Wc_or_nu",
       "naive_1param_fit": {
         "W_c": 2.5077658154169034,
         "alpha1": 0.4803446010075382,
@@ -157,6 +160,7 @@
     },
     {
       "eta": 0.06,
+      "fit_status": "rejected_no_crossing_do_not_interpret_Wc_or_nu",
       "naive_1param_fit": {
         "W_c": 0.0003294369883091777,
         "alpha1": 0.6966608826656953,
@@ -181,6 +185,7 @@
     },
     {
       "eta": 0.15,
+      "fit_status": "rejected_no_crossing_do_not_interpret_Wc_or_nu",
       "naive_1param_fit": {
         "W_c": 7.769861198906206e-05,
         "alpha1": 1.0052160043695504,

@@ -121,7 +121,9 @@
   "thm1c_absorption_masking": {
     "exact_identity": "nu_eff(phi; La) = nu / (1 + xi(phi)/La)",
     "sympy_residual": "0",
-    "xi_over_La_mimic_nu1_from_1572": 0.572,
+    "xi_over_La_where_nu_eff_equals_1": 0.572,
+    "La_over_xi_where_nu_eff_equals_1": 1.7483,
+    "note": "Local logarithmic derivative only: nu_eff decreases continuously from nu (at xi/La = 0) to 0 (as xi/La -> inf). The value nu_eff = 1.000 holds only at the single point xi/La = 0.572 (La = 1.748*xi, substantial rather than mild absorption) and does not establish a constant mean-field scaling plateau.",
     "table": [
       {
         "xi_over_La": 0.0,
@@ -156,6 +158,57 @@
         "nu_eff_for_1572": 0.262
       }
     ]
+  },
+  "tmm_absorption_diagnostic": {
+    "eta_0_Gamma_over_L_rel_spread_pct_range": [
+      42.34,
+      63.8
+    ],
+    "eta_0p005_Gamma_over_L_rel_spread_pct_range": [
+      30.69,
+      37.25
+    ],
+    "eta_0p020_Gamma_over_L_rel_spread_pct_range": [
+      16.72,
+      18.54
+    ],
+    "eta_0p060_Gamma_over_L_rel_spread_pct_range": [
+      7.53,
+      9.43
+    ],
+    "eta_0p15_Gamma_over_L_rel_spread_pct_range": [
+      4.19,
+      5.03
+    ],
+    "eta_0p15_Gamma_over_L_at_W16p5_L6_L8_L10": [
+      0.5734,
+      0.5559,
+      0.5478
+    ],
+    "eta_0p15_profile_chi2_Wc": [
+      {
+        "W_c_fixed": 1e-06,
+        "chi2_dof17": 54.4576,
+        "p_value_dof17": 8.371e-06
+      },
+      {
+        "W_c_fixed": 1e-05,
+        "chi2_dof17": 54.4576,
+        "p_value_dof17": 8.371e-06
+      },
+      {
+        "W_c_fixed": 0.0001,
+        "chi2_dof17": 54.4577,
+        "p_value_dof17": 8.371e-06
+      },
+      {
+        "W_c_fixed": 0.001,
+        "chi2_dof17": 54.4589,
+        "p_value_dof17": 8.367e-06
+      }
+    ],
+    "eta_0p15_profile_chi2_span": 0.0013,
+    "interpretation": "For every eta > 0 there is no size crossing and the 1-parameter FSS fit is strongly rejected; fitted W_c and 1/alpha_1 are withdrawn and not interpreted as critical parameters. At eta = 0.15, W_c is undetermined across [1e-6, 1e-3] (chi2 varies by <0.002) while Gamma/L is nearly independent of L (4.19%-5.03% spread vs 42.34%-63.80% at eta = 0), reflecting bulk linear growth Gamma ~ L rather than critical scaling."
   },
   "thm1d_transmission_cumulants_2408": {
     "Phi_con": "g * asinh(sqrt(x/g))^2",
