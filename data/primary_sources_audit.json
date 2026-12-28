@@ -15,53 +15,55 @@
     },
     {
       "id": "audit_2606_fig4A_horn_depth",
-      "source": "arXiv:2606.04897v1 Fig. 4A (vector PDF figure_4.pdf) and Eq. (2), p. 5",
-      "quantity": "Goodness-of-fit chi2 of constant-xi fit with z_det=L (Delta z = L - 3.0 cm) vs horn-tip z_det=L-1.5 cm (Delta z = L - 4.5 cm) at fixed w0 = 1.46 cm",
+      "source": "arXiv:2606.04897v1 Fig. 4A (vector PDF figure_4.pdf), Eq. (2) p. 5, and SM Eq. (S12) p. S5",
+      "quantity": "Sensitivity test of detection-plane placement: weighted residual sums Sw (without chi2 p-values, because bar definitions and inter-L covariance are unspecified) for z_det=L (Delta z=L-3.0 cm) vs horn-tip z_det=L-1.5 cm (Delta z=L-4.5 cm) at fixed w0=1.46 cm",
       "printed_xi_range_cm": [0.45, 0.65],
       "printed_w0_cm": 1.46,
-      "computed_chi2_z3p0_dof4": 8.42235,
-      "computed_p_z3p0": 0.07728,
+      "computed_Sw_z3p0_dof4": 8.42235,
+      "computed_rms_z3p0_cm2": 0.7027,
       "computed_xi_z3p0_cm": 0.55661,
-      "computed_chi2_eq2_z4p5_dof4": 1.59706,
-      "computed_p_eq2_z4p5": 0.80932,
+      "computed_Sw_eq2_z4p5_dof4": 1.59706,
+      "computed_rms_eq2_z4p5_cm2": 0.2892,
       "computed_xi_eq2_z4p5_cm": 0.83263,
-      "computed_chi2_eqS12_z4p5_dof4": 1.6216,
-      "computed_p_eqS12_z4p5": 0.80491,
+      "computed_Sw_eqS12_z4p5_dof4": 1.6216,
+      "computed_rms_eqS12_z4p5_cm2": 0.33,
       "computed_xi_eqS12_z4p5_cm": 0.71072,
-      "finding_type": "effective_detection_plane_sensitivity"
+      "finding_type": "detection_plane_sensitivity_test_no_pval"
     },
     {
       "id": "audit_2606_fig4B_small_L",
       "source": "arXiv:2606.04897v1 Fig. 4B (vector PDF figure_4.pdf) and SM Eq. (S12), PDF p. S5",
-      "quantity": "Constant-xi fit to FDTD PEC points (L=5,6,8,10,12 cm) with w0 = sqrt(0.25^2 + 1.46^2) vs power-law xi_eff(L) and excluding L=5,6 cm",
+      "quantity": "Weighted residual sums Sw (without chi2 p-values) for constant-xi fits to FDTD PEC points (L=5,6,8,10,12 cm) with w0=sqrt(0.25^2+1.46^2) vs power-law xi_eff(L) and dropping L=5,6 cm",
       "printed_xi_range_cm": [0.8, 1.2],
-      "computed_chi2_all5_dof4": 10.62099,
-      "computed_p_all5": 0.03117,
+      "computed_Sw_all5_dof4": 10.62099,
+      "computed_rms_all5_cm2": 1.0553,
       "computed_eta_powerlaw": -0.37749,
-      "computed_chi2_drop_L5_L6_dof2": 2.08313,
-      "computed_p_drop_L5_L6": 0.3529,
-      "finding_type": "opposite_sign_finite_size_trend"
+      "computed_Sw_drop_L5_L6_dof2": 2.08313,
+      "computed_rms_drop_L5_L6_cm2": 0.6727,
+      "finding_type": "opposite_sign_residual_tilt_no_pval"
     },
     {
       "id": "audit_2408_phase_boundary_vs_2203_2606",
-      "source": "arXiv:2408.04853v1 Table I (PDF p. 2) vs arXiv:2203.02842v2 Fig. 3/4e vs arXiv:2606.04897v1 SM p. S5",
-      "quantity": "Dimensionless size parameter kr = (2*pi*f0/c)*r compared against WLS linear fit k_c*r = a + b*f of 2408 Table I",
+      "source": "arXiv:2408.04853v1 Table I (PDF p. 2) vs overlapping-PEC-sphere runs in arXiv:2203.02842v2 (Fig. 3/4d) and arXiv:2606.04897v1 (FDTD, SM p. S5)",
+      "quantity": "Comparable overlapping PEC sphere ensembles strictly inside f in [0.48, 0.67], comparing pulse-center kr0 against Table I mobility edges k_c*r (excluding irregular non-overlapping Exp Al and lossy defective Al Fig. 4e)",
       "printed_2408_points": [[0.48, 0.22], [0.55, 0.44], [0.61, 0.66], [0.67, 0.93]],
       "computed_2408_kcr_at_f0p60": 0.6319,
-      "computed_kr_2606_fdtd": 0.85301,
-      "computed_kr_2606_exp": 0.93265,
-      "computed_kr_2203_fig4e_al": 1.17367,
-      "computed_kr_2203_pec_r50_f0p48": 0.48332,
-      "finding_type": "conditional_cross_paper_volume_fraction_convention_discrepancy"
+      "computed_kr0_2606_fdtd_pulse_center": 0.85301,
+      "computed_kr0_2203_r50_pulse_center": 0.48332,
+      "printed_2408_r50nm_f0p55_kcr": 0.44,
+      "printed_2408_r25nm_f0p48_kcr": 0.22,
+      "computed_2408_wls_kcr_at_f0_0p65393": 0.81845,
+      "finding_type": "conditional_comparable_pec_sphere_audit"
     },
     {
       "id": "audit_2203_beta_g_root",
       "source": "arXiv:2203.02842v2 main text p. 5 (beta(g) = 2 - (1+g)*ln(1 + 1/g))",
-      "quantity": "Exact root beta(g_c) = 0 and large-g asymptotic expansion",
+      "quantity": "Exact root beta(g_c) = 0 and large-g asymptotic expansion compared to all four 2408 Table I g_c values [0.40, 0.27, 0.23, 0.24]",
       "computed_g_c_root": "0.2550009749",
+      "printed_2408_mean_gc_all4": 0.285,
       "printed_2408_mean_gc_r50_75_100": 0.24667,
       "computed_large_g_series": "1 - 1/(2*g) + 1/(6*g^2) - 1/(12*g^3)",
-      "finding_type": "exact_root_agreement_with_prl2025_gc"
+      "finding_type": "exact_root_vs_prl2025_gc"
     },
     {
       "id": "audit_2408_eq4_5_cumulants_4th",
@@ -78,7 +80,7 @@
       "source": "arXiv:1212.5611v2 (PRL 110, 084101 (2013)) Table I and Eq. (6)",
       "quantity": "Exact normalization, inversion symmetry, and mean <r_tilde> for Poisson and Wigner-like surmises (beta=1,2,4)",
       "printed_Poisson_rtilde": 0.38629,
-      "printed_GOE_W_rtilde": 0.53590,
+      "printed_GOE_W_rtilde": 0.5359,
       "printed_GUE_W_rtilde": 0.60266,
       "printed_GSE_W_rtilde": 0.67617,
       "computed_Poisson_exact": "2*log(2) - 1",
@@ -121,9 +123,9 @@
       "statement": "Reports only two filling fractions: phi=15% machined Al flakes (3x1x0.1 mm) mixed with polystyrene spheres (r=1 mm, n~1.6) vs phi=60% irregular Al particles (typical radius ~2 mm). Conclusion explicitly defers multi-phi finite-size scaling and critical-exponent measurement to future work."
     },
     {
-      "id": "manual_2606_surface_wave_insertion",
-      "source": "arXiv:2606.04897v1 main text p. 3 and SM p. S6",
-      "statement": "Source embedded 3 cm inside the sample; receiving horn inserted 1.5 cm inside the sample. SM p. S6 states microwave field still propagates through disordered material inside the horn so detection is treated as at z=L in Eq. (2), while FDTD detects strictly at z=L-1.5 cm."
+      "id": "manual_2606_surface_wave_insertion_and_bars",
+      "source": "arXiv:2606.04897v1 main text p. 3, p. 5, SM p. S2, and SM p. S6",
+      "statement": "Source embedded 3 cm inside the sample; receiving horn inserted 1.5 cm inside the sample. SM p. S6 states microwave field still propagates through disordered material inside the horn so detection is treated as at z=L in Eq. (2), while FDTD evaluates interior intensity at z=L-1.5 cm. The manuscript does not define Fig. 4 error bars (SD vs SEM vs temporal scatter over t>7 ns / t>15 ns) or inter-L covariance (experiment adds particles incrementally to the same container, SM p. S2)."
     },
     {
       "id": "manual_0707_evers_mirlin_1loop",
@@ -138,7 +140,7 @@
     {
       "id": "manual_tidy3d_private_scripts",
       "source": "arXiv:2203.02842v2, arXiv:2408.04853v1, arXiv:2606.04897v1",
-      "statement": "Underlying Tidy3D sphere-packing generation scripts and raw field arrays are not published; therefore the cross-paper (f, k_c*r) discrepancy cannot be uniquely assigned between nominal vs overlap-corrected volume fraction, geometry/BC differences, or finite-size crossover."
+      "statement": "Underlying Tidy3D sphere-packing generation scripts and raw field arrays are not published; therefore the conditional discrepancy among overlapping-PEC-sphere runs cannot be uniquely assigned between nominal vs overlap-corrected volume fraction, geometry/BC differences (cube vs slab), discretization, or pulse-center vs mobility-edge definitions."
     }
   ]
 }

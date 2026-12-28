@@ -2,7 +2,7 @@
 
 **Problem:** [PC-2059 (`PC-002059`)](https://openrsi.foundation/openrsi-physics/#commons/p/PC-2059) — *"Can the data identify a critical filling fraction and a size-scaling law for the divergence of the localization length as that fraction is approached?"*
 
-**Scope & Claim Type:** Strictly **partial result**. This work does **not** perform a new microwave experiment on disordered aluminum aggregates at intermediate filling fractions, and **PC-2059 remains experimentally open**. Instead, it establishes: (i) a rigorous non-identifiability answer for `arXiv:2606.04897v1` plus optimal Fisher-information experimental design; (ii) exact analytic and 80-dps `mpmath.iv` certificates separating self-consistent theory (SCT), 3D orthogonal criticality, absorption masking, transmission cumulants, and level-spacing ratios; (iii) an exact vector-PDF reanalysis of `arXiv:2606.04897v1` Fig. 4A/4B uncovering a parameter-free horn-insertion-depth shift and a conditional cross-paper $(\phi, kr)$ phase-boundary discrepancy with `arXiv:2408.04853v1` and `arXiv:2203.02842v2`; and (iv) an independent zero-dependency C++17 OpenMP 3D Anderson transfer-matrix, Landauer recursive Green's function, and exact-diagonalization benchmark validating Slevin–Ohtsuki irrelevant-correction scaling (`arXiv:1307.4483v4`, `arXiv:1805.11781`) and absorption-induced breakdown of single-parameter scaling.
+**Scope & Claim Type:** Strictly **partial result**. This work does **not** perform a new microwave experiment on disordered aluminum aggregates at intermediate filling fractions, and **PC-2059 remains experimentally open**. Instead, it establishes: (i) a rigorous non-identifiability rank proof for `arXiv:2606.04897v1` plus local Fisher / Cramér–Rao lower bounds for a specified log-normal likelihood; (ii) exact analytic and 80-dps `mpmath.iv` certificates separating self-consistent theory (SCT), 3D orthogonal criticality, absorption masking, transmission cumulants, and level-spacing ratios; (iii) an exact vector-PDF reanalysis of `arXiv:2606.04897v1` Fig. 4A/4B framing horn-tip placement as a detection-plane sensitivity test with weighted residuals (without unsupported $\chi^2$ $p$-values), plus a conditional comparison limited to comparable overlapping-PEC-sphere ensembles within `arXiv:2408.04853v1` Table I's fitted range; and (iv) an independent zero-dependency C++17 OpenMP 3D Anderson transfer-matrix, Landauer recursive Green's function, and exact-diagonalization benchmark validating Slevin–Ohtsuki irrelevant-correction scaling (`arXiv:1307.4483v4`, `arXiv:1805.11781`) and absorption-induced breakdown of single-parameter scaling.
 
 **Disjointness from `PC-1232` (`#11087`):** This submission shares zero theorems, derivations, simulations, dataset reanalyses, or primary-source errata with our prior optical dielectric submission `PC-1232` (`#11087`), which addressed dynamic SCT Laplace-shift invariance, Maxwell telegrapher distortion, broadband covariance pseudo-arrest, fluorescence floor tolerance, the elementary rational flux width $4(\Delta z)^2\xi/(2\Delta z+\xi)$, the `E_1` Jensen bound, the Cobus derivation of SM Eq. (S4), 3D ADE-Yee FDTD dielectric benchmarks, Zenodo `20937859`, the `arXiv:2203.02842v2` SI Sec. 5.1 CGS switch, and `arXiv:2408.04853v1` Table I `+` / Eq. (3) extra $r$ / Bevington factor $2$.
 
@@ -14,9 +14,11 @@ No — the published data in Goïcoechea et al. (`arXiv:2606.04897v1`, June 2026
 
 1. **Only two filling fractions with incommensurate morphologies.** The diffusive sample ($\phi = 15\%$, $D \simeq 0.85\,\mathrm{cm}^2/\mathrm{ns}$) consists of machined aluminum **flakes** ($3 \times 1 \times 0.1\,\mathrm{mm}^3$) mixed with polystyrene spheres ($r = 1\,\mathrm{mm}$, $n \sim 1.6$), whereas the localized sample ($\phi = 60\%$) consists of irregular aluminum **particles** (typical radius $\sim 2\,\mathrm{mm}$) with no polystyrene host. They do not lie on a single continuous $\phi$-family.
 2. **Placeholder data archive.** Reference (41) of `arXiv:2606.04897v1` (PDF p. 14) prints `Repository name (2026), doi:10.1000.dataset-DOI`; no public Zenodo or HAL archive was found as of 2026-12-27.
-3. **Rank deficiency.** Even with five slab thicknesses $L \in \{6, 7, 8, 9, 10\}\,\mathrm{cm}$ at $\phi = 60\%$, the log-linearized model $\ln\xi(\phi) = a_0 - \nu\ln(\phi - \phi_c)$ with $a_0 = \ln\xi_0$ has Jacobian row
+3. **Rank deficiency (exact proof).** Even with five slab thicknesses $L \in \{6, 7, 8, 9, 10\}\,\mathrm{cm}$ at $\phi = 60\%$, the log-linearized model $\mu(\phi) \equiv \ln\xi(\phi) = a_0 - \nu\ln(\phi - \phi_c)$ with $a_0 = \ln\xi_0$ has Jacobian row
    $$J(\phi) = \left(1,\; \frac{\nu}{\phi - \phi_c},\; -\ln(\phi - \phi_c)\right).$$
-   For $K_{\mathrm{uniq}}$ distinct filling fractions on the localized branch, $\operatorname{rank}(\mathcal{I}) = \min(K_{\mathrm{uniq}}, 3)$. At $K_{\mathrm{uniq}} = 1$ ($\phi = 60\%$), $\operatorname{rank}(\mathcal{I}) = 1$, leaving a two-dimensional exact nullspace in $(a_0, \phi_c, \nu)$. The authors explicitly state in their Conclusion that fine-tuning $\phi$ and $L$ for finite-size scaling and measuring $\nu$ remain future work.
+   For $\nu \neq 0$, write $x = \phi - \phi_c > 0$. Any linear combination $g(x) = c_0 + c_1/x - c_2\ln x$ with $(c_0, c_1, c_2) \neq (0, 0, 0)$ has derivative $g'(x) = -(c_1 + c_2 x)/x^2$, which vanishes at most once on $(0, \infty)$ (at $x = -c_1/c_2$ when $c_2 \neq 0$ and $-c_1/c_2 > 0$, and never when $c_2 = 0, c_1 \neq 0$). By Rolle's theorem, $g(x)$ has at most two distinct positive roots. Consequently, for any $K_{\mathrm{uniq}}$ distinct filling fractions $\phi_i > \phi_c$ on a single morphology branch and any positive-definite noise covariance $\Sigma$, the Fisher information matrix $\mathcal{I} = J^T \Sigma^{-1} J$ satisfies
+   $$\operatorname{rank}(\mathcal{I}) = \operatorname{rank}(J) = \min(K_{\mathrm{uniq}}, 3).$$
+   Thus algebraic identifiability requires $K_{\mathrm{uniq}} \ge 3$ distinct filling fractions above $\phi_c$ on a single continuous morphology family. At $K_{\mathrm{uniq}} = 1$ ($\phi = 60\%$), $\operatorname{rank}(\mathcal{I}) = 1$, leaving a two-dimensional exact nullspace in $(a_0, \phi_c, \nu)$. The authors explicitly state in their Conclusion that fine-tuning $\phi$ and $L$ for finite-size scaling and measuring $\nu$ remain future work.
 
 ---
 
@@ -32,20 +34,22 @@ Setting $\varepsilon = 1 - k\ell \to 0^+$, SymPy yields the exact Laurent expans
 $$\frac{\xi}{\ell} = \frac{3}{2\varepsilon} - \frac{3}{4} - \frac{9}{8}\varepsilon - \frac{9}{16}\varepsilon^2 + O(\varepsilon^3).$$
 At $\varepsilon = 10^{-12}$, the 80-dps `mpmath.iv` difference between the exact rational expression and this truncation is $9.375\times 10^{-38}$ (`data/analytic_certificates.json`). Thus, for any smooth relation $1 - k\ell \propto (\phi - \phi_c)$, SCT predicts **$\nu_{\mathrm{SCT}} = 1$** identically (matching the one-loop $(2+\epsilon)$-expansion $\nu = 1/\epsilon = 1$ noted in Evers & Mirlin, `arXiv:0707.4378v1`, Sec. II.B.3), in stark contrast to the 3D orthogonal exponent **$\nu_{3\mathrm{DO}} = 1.572 \pm 0.003$** (Slevin & Ohtsuki, `arXiv:1805.11781`, Eq. (34)).
 
-### 2.2 Theorem 1b: Cramér–Rao Experimental Design for Fixed-Morphology Al Aggregates
+### 2.2 Theorem 1b: Local Fisher Bounds for a Specified Log-Normal Likelihood
 
-Assuming independent measurements of $\xi(\phi_i)$ with uniform relative uncertainty $\sigma_{\mathrm{rel}} = \sigma_\xi / \xi$ around a fiducial $(\phi_c, \nu) = (0.45, 1.572)$, the unit-variance Fisher matrix $\mathcal{I}_1 = J^T J$ gives the following Cramér–Rao lower bounds ($\sigma_\nu = \sigma_{\mathrm{rel}} \sqrt{(\mathcal{I}_1^{-1})_{33}}$):
+To illustrate local parameter conditioning (without claiming a minimum experimental sample count or hypothesis-test significance), consider the independent log-normal likelihood
+$$\ln\hat\xi_i \stackrel{\mathrm{indep.}}{\sim} \mathcal{N}\!\left(a_0 - \nu\ln(\phi_i - \phi_c),\; \sigma_{\ln\xi}^2\right), \qquad i = 1, \dots, K,$$
+with known constant $\sigma_{\ln\xi} > 0$ ($\sigma_{\ln\xi} \approx \sigma_\xi/\xi$ at leading order for small relative error). Under this exact likelihood, the Fisher information matrix is $\mathcal{I}(\theta) = \sigma_{\ln\xi}^{-2} J(\theta)^T J(\theta)$ with no small-noise approximation. Evaluated locally at fiducial $(\phi_c, \nu) = (0.45, 1.572)$, the asymptotic Cramér–Rao lower bounds (CRLBs) $\sigma_{\theta_m,\mathrm{CRLB}} = \sigma_{\ln\xi}\sqrt{(\mathcal{I}_1^{-1})_{mm}}$ (where $\mathcal{I}_1 = J^T J$) and parameter correlation $\rho(\hat\phi_c, \hat\nu) = (\mathcal{I}_1^{-1})_{23} / \sqrt{(\mathcal{I}_1^{-1})_{22}(\mathcal{I}_1^{-1})_{33}}$ for representative fixed-morphology grids are:
 
-| Design | $K$ | $\phi_i$ | $\operatorname{rank}(\mathcal{I}_1)$ | $\sigma_\nu / \sigma_{\mathrm{rel}}$ | $\sigma_{\phi_c} / \sigma_{\mathrm{rel}}$ | Max $\sigma_{\mathrm{rel}}$ ($5\sigma$ vs $\nu_{\mathrm{SCT}}=1$) | Max $\sigma_{\mathrm{rel}}$ ($2\sigma$ vs $\nu_U=1.43$) | Max $\sigma_{\mathrm{rel}}$ ($2\sigma$ vs $\nu_{\mathrm{Sp}}=1.375$) |
-| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `2606_single_loc_K1` | 1 | $\{0.60\}$ | 1 | $\infty$ | $\infty$ | — | — | — |
-| `minimal_K3` | 3 | $\{0.50, 0.55, 0.62\}$ | 3 | 7.2523 | 0.3900 | 1.58% | 0.98% | 1.36% |
-| `K4_tight` | 4 | $\{0.49, 0.52, 0.56, 0.62\}$ | 3 | 4.5284 | 0.2133 | 2.53% | 1.57% | 2.18% |
-| `K5_balanced` | 5 | $\{0.48, 0.50, 0.53, 0.57, 0.62\}$ | 3 | 3.0396 | 0.1204 | 3.76% | 2.34% | 3.24% |
-| `K6_wide` | 6 | $\{0.47, 0.49, 0.52, 0.55, 0.59, 0.64\}$ | 3 | 1.7887 | 0.0561 | 6.40% | 3.97% | 5.51% |
-| `K8_dense` | 8 | $\{0.47, 0.485, 0.50, 0.52, 0.545, 0.575, 0.61, 0.65\}$ | 3 | 1.5009 | 0.0495 | 7.62% | 4.73% | 6.56% |
+| Design | $K$ | $\phi_i$ | $\operatorname{rank}(\mathcal{I}_1)$ | $\sigma_{a_0}/\sigma_{\ln\xi}$ | $\sigma_{\phi_c}/\sigma_{\ln\xi}$ | $\sigma_{\nu}/\sigma_{\ln\xi}$ | $\rho(\hat\phi_c, \hat\nu)$ | $\sigma_{\nu,\mathrm{CRLB}}$ ($\sigma_{\ln\xi}=0.05$) | $\sigma_{\nu,\mathrm{CRLB}}$ ($\sigma_{\ln\xi}=0.10$) |
+| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `2606_single_loc_K1` | 1 | $\{0.60\}$ | 1 | $\infty$ | $\infty$ | $\infty$ | — | $\infty$ | $\infty$ |
+| `minimal_K3` | 3 | $\{0.50, 0.55, 0.62\}$ | 3 | 9.9383 | 0.38996 | 7.2523 | $-0.9873$ | 0.3626 | 0.7252 |
+| `K4_tight` | 4 | $\{0.49, 0.52, 0.56, 0.62\}$ | 3 | 6.7924 | 0.21327 | 4.5284 | $-0.9786$ | 0.2264 | 0.4528 |
+| `K5_balanced` | 5 | $\{0.48, 0.50, 0.53, 0.57, 0.62\}$ | 3 | 4.9856 | 0.12038 | 3.0396 | $-0.9711$ | 0.1520 | 0.3040 |
+| `K6_wide` | 6 | $\{0.47, 0.49, 0.52, 0.55, 0.59, 0.64\}$ | 3 | 3.1838 | 0.05614 | 1.7887 | $-0.9540$ | 0.0894 | 0.1789 |
+| `K8_dense` | 8 | $\{0.47, 0.485, 0.50, 0.52, 0.545, 0.575, 0.61, 0.65\}$ | 3 | 2.6474 | 0.04953 | 1.5009 | $-0.9476$ | 0.0750 | 0.1501 |
 
-Because `arXiv:2606.04897v1` currently achieves $\sigma_\xi / \xi \approx 10\text{--}18\%$ at a single filling fraction, even an 8-point scan at 10% uncertainty would yield $\sigma_\nu = 0.150$ ($\sim 3.8\sigma$ vs. SCT, insufficient to distinguish orthogonal from unitary/symplectic). Separating $\nu_{3\mathrm{DO}}$ from $\nu_U = 1.43$ at $2\sigma$ requires $\sigma_\xi / \xi \lesssim 4\text{--}5\%$ across $K \ge 6\text{--}8$ fixed-morphology samples spanning $\phi - \phi_c \in [0.02, 0.20]$.
+These values exhibit strong local collinearity ($\rho(\hat\phi_c, \hat\nu) \in [-0.987, -0.948]$) and serve strictly as local asymptotic lower bounds for unbiased estimation under the idealized log-normal likelihood above. While algebraic identifiability requires $K_{\mathrm{uniq}} \ge 3$ distinct $\phi_i > \phi_c$ on a single morphology branch, **no minimum sample count for hypothesis testing and no significance claims** (e.g., vs. $\nu_{\mathrm{SCT}} = 1$, $\nu_U = 1.43$, or $\nu_{\mathrm{Sp}} = 1.375$) are made here, because those require a dedicated power calculation accounting for finite sample sizes $L$, irrelevant scaling corrections, nuisance parameters ($w_0, z_{\mathrm{shift}}$), possible $\phi$-dependent absorption, and realistic correlated measurement uncertainties. (For reference, `arXiv:2606.04897v1` quotes $\xi = 0.55 \pm 0.1\,\mathrm{cm}$, i.e., $\pm 18\%$ spread, at its single localized $\phi = 60\%$ sample.)
 
 ### 2.3 Theorem 1c: Exact Absorption-Masking Effective-Exponent Law
 
@@ -88,8 +92,8 @@ Note that `arXiv:2606.04897v1` SM p. S2 states a penetration depth of "$\sim 0.1
 For $\beta(g) = 2 - (1+g)\ln(1 + 1/g)$ (`arXiv:2203.02842v2`, p. 5), SymPy gives the exact large-$g$ expansion
 $$\beta(g) = 1 - \frac{1}{2g} + \frac{1}{6g^2} - \frac{1}{12g^3} + O(g^{-4}),$$
 and 80-dps `mpmath.findroot` places the unique critical fixed point $\beta(g_c) = 0$ at
-$$g_c = 0.2550009749\ldots \quad (\text{residual } 0.0\text{ at 80 dps}),$$
-remarkably close to the mean critical conductance $g_c = 0.2467$ across $r = 50, 75, 100\,\mathrm{nm}$ in `arXiv:2408.04853v1` Table I ($0.27, 0.23, 0.24$).
+$$g_c = 0.2550009749\ldots \quad (\text{residual } 0.0\text{ at 80 dps}).$$
+For comparison, `arXiv:2408.04853v1` Table I reports $g_c = 0.40 \pm 0.01$ ($r = 25\,\mathrm{nm}$), $0.27 \pm 0.01$ ($50\,\mathrm{nm}$), $0.23 \pm 0.01$ ($75\,\mathrm{nm}$), and $0.24 \pm 0.01$ ($100\,\mathrm{nm}$): the full four-row mean is $0.2850$, while the $r \ge 50\,\mathrm{nm}$ three-row mean is $0.2467$, bracketing $0.255001$.
 
 ---
 
@@ -97,11 +101,23 @@ remarkably close to the mean critical conductance $g_c = 0.2467$ across $r = 50,
 
 Unlike pixel digitization, the vector content stream of `figure_4.pdf` encodes tick coordinates, error bars, and circular marker vertices directly in floating-point PDF points. Linear axis calibration yields maximum residuals of $3.6\times 10^{-15}\,\mathrm{cm}$ ($x$) and $1.9\times 10^{-4}\,\mathrm{cm}^2$ ($y$) for Panel A, and $1.9\times 10^{-4}\,\mathrm{cm}$ ($x$) and $3.9\times 10^{-4}\,\mathrm{cm}^2$ ($y$) for Panel B (`data/experimental_datasets.json`).
 
-### 3.1 Panel A (Experiment, $\phi = 60\%$): Horn-Insertion-Depth Sensitivity
+**Surface vs. interior observables and why aperture and depth shift the same intercept.** In `arXiv:2606.04897v1` SM Eqs. (S5)–(S12), the two plotted formulas correspond to different physical observables:
+- **Surface (transmitted flux, Panel A, Eq. (2) / SM Eq. (S11)):** evaluates the normal diffusive flux $T(\mathbf{q}_\perp,\Omega) = -D(z,\Omega)\partial_z C(\mathbf{q}_\perp, z, z', \Omega)|_{z=L}$ at the exit boundary subject to the Milne/Robin boundary condition SM Eq. (S5), then convolves with a Gaussian $e^{-q_\perp^2 w_0^2/4}$. Expanding Eq. (2) for $L - z_{\mathrm{shift}} \gg \xi$ gives
+  $$w_{\infty,\mathrm{surf}}^2(L) \simeq w_0^2 + 2(L - z_{\mathrm{shift}})\xi\!\left[1 - \frac{\xi}{4(L - z_{\mathrm{shift}})}\right] = 2\xi\,L + \underbrace{\left(w_0^2 - 2\xi z_{\mathrm{shift}} - \tfrac{1}{2}\xi^2\right)}_{c_{\mathrm{surf}}}.$$
+- **Interior (energy density, Panel B, SM Eq. (S12)):** evaluates the internal Green's function $C(\mathbf{q}_\perp, z, z', \Omega)$ at an interior plane $z = L - 1.5\,\mathrm{cm}$ *without* the boundary flux derivative $-\!D\partial_z$, leaving the exit boundary $1.5\,\mathrm{cm}$ downstream (valid for $z',\, z-z',\, L-z \gg \xi$, Fig. S3B caption). Expanding SM Eq. (S12) gives
+  $$w_{\infty,\mathrm{int}}^2(L) \simeq w_0^2 + 2(L - z_{\mathrm{shift}})\xi\!\left[1 + \frac{\xi}{2(L - z_{\mathrm{shift}})}\right] = 2\xi\,L + \underbrace{\left(w_0^2 - 2\xi z_{\mathrm{shift}} + \xi^2\right)}_{c_{\mathrm{int}}}.$$
 
-Extracted points:
+In both formulas, the $1/\Delta z$ factor cancels identically, so **both are strictly affine in $L$ with the exact same slope $2\xi$**, and their constant intercepts differ by $c_{\mathrm{int}} - c_{\mathrm{surf}} = +\frac{3}{2}\xi^2$. Consequently, the aperture width $w_0$, the effective plane offset $z_{\mathrm{shift}}$, and the surface-vs.-interior term ($-\frac{1}{2}\xi^2$ vs. $+\xi^2$) all enter **solely through the single scalar intercept $c$**. On $w_\infty^2(L)$ alone, varying $w_0$, varying $z_{\mathrm{shift}}$, and switching between Eq. (2) and SM Eq. (S12) are exact reparameterizations of the same two-parameter line $w_\infty^2(L) = c + 2\xi L$, shifting the inferred $z_{\mathrm{shift}}$ between Eq. (2) and Eq. (S12) by exactly $+\frac{3}{4}\hat\xi$.
 
-| $L$ (cm) | $w_\infty^2$ ($\mathrm{cm}^2$) | $\sigma$ ($\mathrm{cm}^2$) | $\xi_{\mathrm{eff}}(L)$ from Eq. (2), $\Delta z = L - 3.0\,\mathrm{cm}$ |
+**Weighted residuals rather than significance tests.** `arXiv:2606.04897v1` does not define the Fig. 4 error bars (e.g., whether half-bars $h_i$ represent $1\sigma$ standard deviations, SEMs, or temporal fluctuation scatter over $t > 7\,\mathrm{ns}$ in experiment / $t > 15\,\mathrm{ns}$ in simulation) and does not report inter-$L$ covariance (note SM p. S2 increments $L$ by adding particles to the same container, which can correlate errors across $L$). Accordingly, we do **not** report $\chi^2$ $p$-values or hypothesis-test rejections for Fig. 4A/4B; we report descriptive weighted residuals $r_i \equiv (w_{\infty,i}^2 - \hat{w}_{\infty,i}^2)/h_i$, weighted residual sums $S_w \equiv \sum_i r_i^2$, $S_w/\mathrm{dof}$, and unweighted RMS ($\mathrm{cm}^2$).
+
+### 3.1 Panel A (Experiment, $\phi = 60\%$): Horn-Insertion-Depth Sensitivity Test
+
+In the experiment, the receiving horn is physically inserted $1.5\,\mathrm{cm}$ into the sample, while SM p. S6 states that microwaves still propagate through disordered material inside the horn and therefore treats detection as sitting at $z = L$ ($\Delta z = L - 3.0\,\mathrm{cm}$) with Eq. (2). Replacing $z_{\mathrm{det}} = L$ by $z_{\mathrm{det}} = L - 1.5\,\mathrm{cm}$ ($\Delta z = L - 4.5\,\mathrm{cm}$) is therefore treated strictly as a **detection-plane sensitivity test**, not a claimed error in the paper.
+
+Extracted points ($h_i$ = plotted half-bar length):
+
+| $L$ (cm) | $w_\infty^2$ ($\mathrm{cm}^2$) | $h_i$ ($\mathrm{cm}^2$) | $\xi_{\mathrm{eff}}(L)$ from Eq. (2), $\Delta z = L - 3.0\,\mathrm{cm}$ (propagated $\pm h_i$ sensitivity) |
 | :---: | :---: | :---: | :---: |
 | 6.0 | 4.5437 | 0.3632 | $0.4165 \pm 0.0651$ |
 | 7.0 | 6.2908 | 0.5708 | $0.5380 \pm 0.0765$ |
@@ -109,48 +125,72 @@ Extracted points:
 | 9.0 | 9.5153 | 0.7243 | $0.6320 \pm 0.0637$ |
 | 10.0 | 10.7769 | 0.7023 | $0.6318 \pm 0.0525$ |
 
-The upward drift of $\xi_{\mathrm{eff}}(L)$ by $+51.7\%$ from $L = 6$ to $10\,\mathrm{cm}$ mirrors Fig. 3A's caption ($\xi = 0.4, 0.5, 0.6\,\mathrm{cm}$ for $L = 6, 8, 10\,\mathrm{cm}$). Comparing competing models:
+The upward drift of point-by-point $\xi_{\mathrm{eff}}(L)$ by $+51.7\%$ from $L = 6$ to $10\,\mathrm{cm}$ mirrors Fig. 3A's caption ($\xi = 0.4, 0.5, 0.6\,\mathrm{cm}$ for $L = 6, 8, 10\,\mathrm{cm}$). Model comparison (descriptive weighted residuals only; no $p$-values):
 
-| Model (Panel A) | $\hat{\xi}$ (cm) | Extra param | $\chi^2$ | dof | $p$ |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Eq. (2), $z_{\mathrm{det}} = L$ ($\Delta z = L - 3.0$), $w_0 = 1.46$ (paper) | 0.5566 | — | 8.4224 | 4 | 0.0773 |
-| **Eq. (2), horn tip $z_{\mathrm{det}} = L - 1.5$ ($\Delta z = L - 4.5$), $w_0 = 1.46$** | **0.8326** | **none** | **1.5971** | **4** | **0.8093** |
-| **SM Eq. (S12), horn tip $z_{\mathrm{det}} = L - 1.5$, $w_0 = 1.46$** | **0.7107** | **none** | **1.6216** | **4** | **0.8049** |
-| Eq. (2), $\Delta z = L - 3.0$, free $w_0$ | 0.7744 | $\hat{w}_0 = 0.429\,\mathrm{cm}$ | 0.9630 | 3 | 0.8102 |
-| Eq. (2), $w_0 = 1.46$, free $z_{\mathrm{shift}}$ | 0.7744 | $\hat{z}_{\mathrm{shift}} = 4.258\,\mathrm{cm}$ | 0.9630 | 3 | 0.8102 |
-| SM Eq. (S12), $w_0 = 1.46$, free $z_{\mathrm{shift}}$ | 0.7744 | $\hat{z}_{\mathrm{shift}} = 4.838\,\mathrm{cm}$ | 0.9630 | 3 | 0.8102 |
-| Eq. (2), $\Delta z = L - 3.0$, $\xi(L) = \xi_8 (L/8)^\eta$ | $\xi_8 = 0.5446$ | $\hat{\eta} = +0.7627$ | 1.0130 | 3 | 0.7981 |
+| Model (Panel A) | $\hat{\xi}$ (cm) | Extra param | $S_w$ | $S_w/\mathrm{dof}$ | RMS ($\mathrm{cm}^2$) | Weighted residuals $r_i$ ($L = 6,7,8,9,10$) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| Eq. (2), $z_{\mathrm{det}} = L$ ($\Delta z = L - 3.0$), $w_0 = 1.46$ (paper) | 0.5566 | — | 8.4224 | 2.106 | 0.7027 | $[-2.127,\,-0.243,\,-0.610,\,+1.186,\,+1.435]$ |
+| Eq. (2), horn-tip sensitivity $z_{\mathrm{det}} = L - 1.5$, $w_0 = 1.46$ | 0.8326 | none | 1.5971 | 0.399 | 0.2892 | $[+0.718,\,+0.600,\,-0.746,\,+0.327,\,-0.238]$ |
+| SM Eq. (S12), horn-tip sensitivity $z_{\mathrm{det}} = L - 1.5$, $w_0 = 1.46$ | 0.7107 | none | 1.6216 | 0.405 | 0.3300 | $[-0.620,\,+0.176,\,-0.743,\,+0.666,\,+0.459]$ |
+| Eq. (2), $\Delta z = L - 3.0$, free $w_0$ | 0.7744 | $\hat{w}_0 = 0.429\,\mathrm{cm}$ | 0.9630 | 0.321 | 0.2539 | $[+0.037,\,+0.371,\,-0.775,\,+0.467,\,+0.073]$ |
+| Eq. (2), $w_0 = 1.46$, free $z_{\mathrm{shift}}$ | 0.7744 | $\hat{z}_{\mathrm{shift}} = 4.258\,\mathrm{cm}$ | 0.9630 | 0.321 | 0.2539 | $[+0.037,\,+0.371,\,-0.775,\,+0.467,\,+0.073]$ |
+| SM Eq. (S12), $w_0 = 1.46$, free $z_{\mathrm{shift}}$ | 0.7744 | $\hat{z}_{\mathrm{shift}} = 4.838\,\mathrm{cm}$ | 0.9630 | 0.321 | 0.2539 | $[+0.037,\,+0.371,\,-0.775,\,+0.467,\,+0.073]$ |
+| Eq. (2), $\Delta z = L - 3.0$, $\xi(L) = \xi_8 (L/8)^\eta$ | $\xi_8 = 0.5446$ | $\hat{\eta} = +0.7627$ | 1.0130 | 0.338 | 0.2747 | $[-0.319,\,+0.605,\,-0.390,\,+0.569,\,-0.263]$ |
 
-Simply shifting the effective detection plane from $z = L$ to the physical tip of the inserted horn ($z = L - 1.5\,\mathrm{cm}$, SM p. S6) collapses $\chi^2$ by $\Delta\chi^2 = 6.80\text{--}6.83$ with **zero extra parameters** and raises $\hat{\xi}$ by $+28\text{--}50\%$ (from $0.557\,\mathrm{cm}$ to $0.711\text{--}0.833\,\mathrm{cm}$). Because free $w_0$, free $z_{\mathrm{shift}}$, and $\xi(L) \propto L^\eta$ are mutually degenerate on these five points ($\chi^2 \approx 0.96\text{--}1.01$), an independent measurement of $w_0$ (or thinner slabs $L = 4\text{--}5\,\mathrm{cm}$) is required to break the degeneracy.
+The baseline residuals tilt monotonically from $-2.127$ ($L=6$) to $+1.435$ ($L=10$). In the horn-tip sensitivity test ($\Delta z: L - 3.0 \to L - 4.5$ at fixed $w_0 = 1.46\,\mathrm{cm}$), $S_w$ drops from `8.422` to `1.597` (Eq. (2)) or `1.622` (SM Eq. (S12)) and $\hat\xi$ increases by $+28\text{--}50\%$ ($0.557 \to 0.711\text{--}0.833\,\mathrm{cm}$). Illustrating the exact intercept degeneracy, the three free-intercept fits give the identical line ($c = -4.7627\,\mathrm{cm}^2$, $\hat\xi = 0.7744\,\mathrm{cm}$, $S_w = 0.9630$), with $\hat{z}_{\mathrm{shift,int}} - \hat{z}_{\mathrm{shift,surf}} = 4.8385 - 4.2577 = 0.5808\,\mathrm{cm} = \frac{3}{4}\hat\xi$ identically; likewise, the fixed horn-tip shift under Eq. (2) at $\hat\xi = 0.8326\,\mathrm{cm}$ lowers the intercept by $-3\hat\xi = -2.4979\,\mathrm{cm}^2$ (equivalent to $w_{0,\mathrm{eff}}^2 = 1.46^2 - 2.4979 = -0.3663\,\mathrm{cm}^2 < 0$, whereas under SM Eq. (S12) at $\hat\xi = 0.7107\,\mathrm{cm}$ it gives $w_{0,\mathrm{eff}} = 0.8701\,\mathrm{cm}$). Independently calibrating $w_0$ and the effective detection plane (or measuring thinner slabs) is required to break this degeneracy.
 
-### 3.2 Panel B (FDTD PEC, $\phi = 60\%$): Opposite-Sign Finite-Size Trend
+### 3.2 Panel B (FDTD PEC, $\phi = 60\%$): Opposite-Sign Residual Tilt
 
-Extracted points: $L = 5, 6, 8, 10, 12\,\mathrm{cm}$ with $w_\infty^2 = 5.0207 \pm 0.3859$, $8.0343 \pm 0.8004$, $11.1833 \pm 0.8295$, $13.5862 \pm 0.7455$, $18.1225 \pm 1.5185\,\mathrm{cm}^2$.
+Extracted points: $L = 5, 6, 8, 10, 12\,\mathrm{cm}$ with $w_\infty^2 = 5.0207 \pm 0.3859$, $8.0343 \pm 0.8004$, $11.1833 \pm 0.8295$, $13.5862 \pm 0.7455$, $18.1225 \pm 1.5185\,\mathrm{cm}^2$ ($\pm h_i$ denotes plotted half-bar length, without asserting Gaussian $1\sigma$ calibration or independence across $L$).
 
-Under SM Eq. (S12) with $\Delta z = L - 4.5\,\mathrm{cm}$ and $w_0 = \sqrt{0.25^2 + 1.46^2} = 1.4812\,\mathrm{cm}$:
-- All 5 points, constant $\xi$: $\hat{\xi} = 1.0457\,\mathrm{cm}$, $\chi^2 = 10.6210$, dof $= 4$, **$p = 0.0312$** (rejected at 5%).
-- Using $w_0 = 2.4/(2\sqrt{\ln 2}) = 1.4413\,\mathrm{cm}$ (intensity FWHM $= 2.4\,\mathrm{cm}$, SM p. S6): $\chi^2 = 11.9386$, $p = 0.0178$. (By contrast, field-FWHM smoothing $\sqrt{2}\times 1.4413 = 2.0384\,\mathrm{cm}$ gives $\chi^2 = 4.5937$, $p = 0.3316$.)
-- Power-law $\xi_{\mathrm{eff}}(L) = \xi_8(L/8)^\eta$: $\hat{\xi}_8 = 1.0854\,\mathrm{cm}$, **$\hat{\eta} = -0.3775$** (opposite sign to Panel A's $+0.7627$), $\chi^2 = 2.2034$, $p = 0.5313$ ($\Delta\chi^2 = 8.4176$, $p = 0.0037$).
-- Dropping $L = 5\,\mathrm{cm}$ ($\Delta z = 0.5\,\mathrm{cm} < \xi$): $\chi^2 = 7.1040$, $p = 0.0687$; dropping $L = 5, 6\,\mathrm{cm}$: $\hat{\xi} = 0.9967\,\mathrm{cm}$, $\chi^2 = 2.0831$, dof $= 2$, **$p = 0.3529$**.
+Under SM Eq. (S12) with $z' = 3.0\,\mathrm{cm}$ and interior plane $z = L - 1.5\,\mathrm{cm}$ ($\Delta z = L - 4.5\,\mathrm{cm}$):
 
-Thus Panel B's tension is plausibly explained by the small-thickness breakdown of Eq. (S12) when $\Delta z \lesssim 1.5\,\xi$ (already noted qualitatively in the caption of Fig. S3B).
+| Model (Panel B) | $\hat{\xi}$ (cm) | $S_w$ | $S_w/\mathrm{dof}$ | RMS ($\mathrm{cm}^2$) | Weighted residuals $r_i$ |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| All 5, $w_0 = \sqrt{0.25^2 + 1.46^2} = 1.4812\,\mathrm{cm}$ (Fig. S3B) | 1.0457 | 10.6210 | 2.655 | 1.0553 | $[+1.781,\,+2.011,\,+0.694,\,-1.615,\,-0.560]$ |
+| All 5, intensity-FWHM $w_{0,I} = 2.4/(2\sqrt{\ln 2}) = 1.4413\,\mathrm{cm}$ (SM p. S6) | 1.0588 | 11.9386 | 2.985 | 1.1107 | $[+1.978,\,+2.073,\,+0.691,\,-1.689,\,-0.631]$ |
+| All 5, field-FWHM convention check $\sqrt{2}\,w_{0,I} = 2.0384\,\mathrm{cm}$ | 0.8254 | 4.5937 | 1.148 | 0.6607 | $[-1.661,\,+0.902,\,+0.686,\,-0.443,\,+0.596]$ |
+| All 5, affine / free $w_0 = 1.8865$ (equiv. free $z_{\mathrm{shift}} = 3.7353\,\mathrm{cm}$) | 0.8924 | 3.0832 | 1.028 | 0.6135 | $[-0.588,\,+1.252,\,+0.701,\,-0.784,\,+0.252]$ |
+| All 5, power-law $\xi(L) = \xi_8(L/8)^\eta$ ($\hat{\eta} = -0.3775$) | $\xi_8 = 1.0854$ | 2.2034 | 0.735 | 0.6556 | $[-0.387,\,+0.933,\,+0.257,\,-0.775,\,+0.718]$ |
+| Drop $L = 5\,\mathrm{cm}$ ($z - z' = 0.5\,\mathrm{cm} < \xi$) | 1.0215 | 7.1040 | 2.368 | 1.0739 | $[+2.164,\,+0.958,\,-1.191,\,-0.288]$ |
+| Drop $L = 5, 6\,\mathrm{cm}$ ($L \ge 8\,\mathrm{cm}$) | 0.9967 | 2.0831 | 1.042 | 0.6727 | $[+1.228,\,-0.758,\,-0.010]$ |
+
+Panel B exhibits the **opposite-sign** residual tilt to Panel A (positive at $L = 5, 6\,\mathrm{cm}$, negative at $L = 10, 12\,\mathrm{cm}$; $\hat\eta = -0.3775$ vs. Panel A's $+0.7627$), which diminishes once the thinnest slabs ($L = 5, 6\,\mathrm{cm}$, where $z - z' = 0.5\text{--}1.5\,\mathrm{cm}$ violates $z - z' \gg \xi$ required by SM Eq. (S12), Fig. S3B caption) are excluded. Again, no significance claim is attached to $\Delta S_w$ without published bar definitions and inter-$L$ covariance.
 
 ---
 
-## 4. Conditional Cross-Paper $(\phi, kr)$ Phase-Boundary Audit
+## 4. Conditional Packing Audit for Comparable Overlapping PEC Spheres
 
-By exact PEC Maxwell scale invariance in vacuum, the mobility edge of uncorrelated overlapping PEC spheres depends solely on $(\phi, kr)$. Weighted least-squares fitting of `arXiv:2408.04853v1` Table I (`PDF p. 2`: $(f, k_c r) = (0.48, 0.22\pm 0.01), (0.55, 0.44\pm 0.02), (0.61, 0.66\pm 0.03), (0.67, 0.93\pm 0.05)$) yields
-$$k_c r = -1.4437 + 3.4593\,f \qquad (\chi^2 = 2.2987,\ \text{dof}=2,\ p=0.3168).$$
-Comparing reported localized cases directly against this phase boundary:
+By exact PEC Maxwell scale invariance in vacuum, the mobility edge of uncorrelated overlapping PEC spheres depends solely on $(f, k_c r)$. We restrict this quantitative comparison **strictly to comparable overlapping-PEC-sphere ensembles** and **strictly within `arXiv:2408.04853v1` Table I's fitted range $f \in [0.48, 0.67]$**, with **no extrapolation** outside $[0.48, 0.67]$.
 
-| Case | $f_{\mathrm{rep}}$ | $kr$ | `2408` $k_c r(f_{\mathrm{rep}})$ | $kr / k_c r$ | If $f_{\mathrm{rep}} = 1 - e^{-f_0}$: $k_c r(f_0)$ |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| `2606` FDTD PEC ($r=0.185\,\mathrm{cm}, 22\,\mathrm{GHz}$) | 0.60 | 0.8530 | 0.6319 ± 0.0178 | 1.350 (diffusive side) | $f_0 = 0.9163 \Rightarrow 1.726$ (localized side) |
-| `2606` Exp Al ($r\approx 0.20\,\mathrm{cm}, 22.25\,\mathrm{GHz}$) | 0.60 | 0.9327 | 0.6319 ± 0.0178 | 1.476 (diffusive side) | $f_0 = 0.9163 \Rightarrow 1.726$ (localized side) |
-| `2203` Fig. 4e Al ($r=0.28\,\mathrm{cm}, 20\,\mathrm{GHz}$) | 0.60 | 1.1737 | 0.6319 ± 0.0178 | 1.857 (diffusive side) | $f_0 = 0.9163 \Rightarrow 1.726$ (localized side) |
-| `2203` Fig. 3/4d PEC ($r=50\,\mathrm{nm}, 650\,\mathrm{nm}$) | 0.48 | 0.4833 | 0.2168 | 2.230 (diffusive side) | $f_0 = 0.6539 \Rightarrow 0.819$ (localized side) |
+**Reference mobility-edge table (`arXiv:2408.04853v1` Table I, PDF p. 2; $L\times L\times L$ cubes, $L/\lambda_0 \in \{3, 5, 7\}$):**
 
-**Caveat (conditional finding):** Because the private Tidy3D sphere-packing generation scripts were not inspected, we do **not** claim an error in any paper; rather, the published numbers are incompatible by factors of $1.35\text{--}2.23$ in $kr$ if $f$ and $r$ share identical definitions. A Boolean overlapping-sphere convention mismatch ($f_{\mathrm{true}} = 1 - e^{-f_0}$ in `2203`/`2606` vs. nominal $f_0 = n\frac{4}{3}\pi r^3$ in `2408`, which maps `2408`'s $f_0 = 0.48, 0.55, 0.61, 0.67$ to $f_{\mathrm{true}} = 0.381, 0.423, 0.457, 0.488$) would move **all four** points firmly onto the localized side ($kr < k_c r$). Future microwave scaling experiments must report mass/density-measured $\phi_{\mathrm{true}}$ alongside morphology.
+| $r$ (nm) | $f$ | Tabulated mobility edge $k_c r = (\omega_c/c)r$ | $\lambda_c = 2\pi r / (k_c r)$ (nm) | $g_c$ |
+| :---: | :---: | :---: | :---: | :---: |
+| 25 | 0.48 | $0.22 \pm 0.01$ | 714.0 | $0.40 \pm 0.01$ |
+| 50 | 0.55 | $0.44 \pm 0.02$ | 714.0 | $0.27 \pm 0.01$ |
+| 75 | 0.61 | $0.66 \pm 0.03$ | 714.0 | $0.23 \pm 0.01$ |
+| 100 | 0.67 | $0.93 \pm 0.05$ | 675.6 | $0.24 \pm 0.01$ |
+
+**Explicit WLS fit and assumptions:** Fitting $k_c r = a + b f$ across $f \in [0.48, 0.67]$ gives
+$$a = -1.4437 \pm 0.0872, \qquad b = 3.4593 \pm 0.1707, \qquad S_w = 2.2987\ (\text{dof} = 2,\ r_i = [+0.322,\,-0.947,\,-0.216,\,+1.119]),$$
+yielding $p = 0.3168$ *only under* the explicit assumptions that: (i) $k_c r(f)$ is linear on $[0.48, 0.67]$ (consecutive slopes steepen slightly: $3.143, 3.667, 4.500$; a quadratic sensitivity check gives $S_w = 0.0334$, $\text{dof} = 1$, shifting in-range predictions by $\le 0.034$); (ii) the four printed Table I uncertainties ($0.01, 0.02, 0.03, 0.05$) act as independent $1\sigma$ Gaussian standard errors with no published covariance; (iii) PEC scale invariance holds between `2408`'s cubes and `2203`/`2606`'s wide slabs; and (iv) **no extrapolation** is made outside $f \in [0.48, 0.67]$.
+
+**Pulse centers vs. mobility edges:** Importantly, neither `arXiv:2203.02842v2` Fig. 4d nor `arXiv:2606.04897v1` FDTD reports a measured mobility edge $k_c r$; both report **excitation pulse center parameters $kr_0$** (for `2203`, $\lambda_0 = 650\,\mathrm{nm}$ with $90\,\mathrm{nm}$ bandwidth, i.e., $605\text{--}695\,\mathrm{nm}$ for $\pm 45\,\mathrm{nm}$, giving $kr_0 = 0.4833$ and band $kr \in [0.4520, 0.5193]$; for `2606` FDTD, $f_0 = 22\,\mathrm{GHz}$, $\lambda_0 = 1.3627\,\mathrm{cm}$, giving $kr_0 = 0.8530$, or $0.8547$ using printed $\lambda_0 = 1.36\,\mathrm{cm}$; FDTD pulse bandwidth is not stated).
+
+| Overlapping-PEC-sphere comparison | Pulse center $kr_0$ (type) | `2408` mobility-edge reference $k_c r$ (row / in-range fit) | $kr_0 / k_c r$ | In-range Boolean-overlap check ($f_{\mathrm{true}} = 1 - e^{-f_0}$) |
+| :--- | :---: | :---: | :---: | :--- |
+| `2203` Fig. 3/4d ($r=50\,\mathrm{nm}$, $f=0.48$, slab) vs. **`2408` $r=50\,\mathrm{nm}$, $f=0.55$ row** | 0.4833 (band $[0.4520, 0.5193]$; pulse center) | $0.44 \pm 0.02$ (printed row, $\lambda_c \approx 714\,\mathrm{nm}$; different $f$) | 1.0985 (band $[1.0273, 1.1802]$) | Different $f$ ($0.48$ vs. $0.55$); `2203` Fig. 3c/d also plots $f=0.55$ without quoting $\omega_c$. |
+| `2203` Fig. 4d ($r=50\,\mathrm{nm}$, $f=0.48$, slab) vs. **`2408` $r=25\,\mathrm{nm}$, $f=0.48$ row** | 0.4833 (band $[0.4520, 0.5193]$; pulse center) | $0.22 \pm 0.01$ (printed $r=25\,\mathrm{nm}$ row; WLS: $0.2168 \pm 0.0097$) | 2.1969 (vs. row); 2.2295 (vs. WLS) | $f_{\mathrm{true}}=0.48 \Rightarrow f_0 = 0.6539 \in [0.48, 0.67]$: WLS $k_c r = 0.8185 \pm 0.0263$ (quad: $0.8524 \pm 0.0346$), above entire band. |
+| `2606` FDTD PEC ($r=0.185\,\mathrm{cm}$, $f=0.60$, slab) vs. `2408` WLS at $f=0.60$ | 0.8530 (pulse center, $22\,\mathrm{GHz}$) | WLS: $0.6319 \pm 0.0178$ (quad: $0.6240 \pm 0.0186$) | 1.3499 (lin); 1.3669 (quad) | $f_0 = 0.9163 \notin [0.48, 0.67]$ (**not extrapolated**); see forward check below. |
+
+**In-range forward Boolean-overlap check (no extrapolation):** Mapping `2408`'s four tabulated rows $f_0 \in \{0.48, 0.55, 0.61, 0.67\}$ under the infinite uncorrelated monodisperse Boolean relation $f_{\mathrm{true}} = 1 - e^{-f_0}$ yields $f_{\mathrm{true}} \in \{0.3812, 0.4231, 0.4566, 0.4883\}$. Thus `2408`'s highest tabulated row ($f_0 = 0.67 \mapsto f_{\mathrm{true}} = 0.4883$, still below $0.60$ and right near $0.48$) already has tabulated $k_c r = 0.93 \pm 0.05 > 0.8530$, without fitting or extrapolating past $f = 0.67$. (For completeness, inverting the linear fit at `2606` FDTD's $kr_0 = 0.8530$ gives $f_c = 0.6639 \in [0.48, 0.67]$, and at `2203`'s $kr_0 = 0.4833$ gives $f_c = 0.5571 \in [0.48, 0.67]$.)
+
+**Excluded non-comparable cases (not included in the PEC-sphere ratio table):**
+- **`2606` Exp Al ($\phi = 0.60$, $r \sim 2\,\mathrm{mm}$, $f_0 = 22.25\,\mathrm{GHz}$ pulse center with $1.5\,\mathrm{GHz}$ width):** weighed physical volume fraction of *irregular, non-overlapping* aluminum particles with finite conductivity; not an overlapping-PEC-sphere ensemble.
+- **`2203` Fig. 4e Al ($f = 0.60$, $r = 0.28\,\mathrm{cm}$, $\sim 20\,\mathrm{GHz}$):** defective finite-conductivity aluminum ($\sigma_0 = 3.8\times 10^4\,\mathrm{S/m}$, $\delta_s = 18.256\,\mu\mathrm{m}$ at $20\,\mathrm{GHz}$, $\delta_s/r = 0.00652$, $\alpha \approx 0.2\,\mathrm{cm}^{-1}$) in a slab; not lossless PEC.
+
+**Caveat (conditional finding):** Because the private Tidy3D sphere-packing generation scripts were not inspected, we do **not** claim an error in any paper; the conditional discrepancy among overlapping-PEC-sphere runs may reflect nominal vs. true excluded volume fraction, cube-vs.-slab geometry/boundary conditions, grid discretization ($\lambda_0/20$), or comparing pulse centers $kr_0$ against measured mobility edges $k_c r$. Future microwave scaling experiments must report mass/density-measured $\phi_{\mathrm{true}}$ alongside morphology.
 
 ---
 
@@ -216,4 +256,4 @@ The spacing ratio transitions smoothly from GOE ($\approx 0.536$ / $0.531$) at $
 
 `data/primary_sources_audit.json` splits every audited claim strictly into `checked_by_calculation` (9 numeric entries, cross-checked live in `verify.py`) and `manual_reading_only` (6 qualitative entries), with **zero** hardcoded `verified`/`confirmed` booleans. All printed equation numbers cited here were visually confirmed on Ghostscript-rendered PDF pages of `arXiv:2606.04897v1`, `arXiv:2408.04853v1`, `arXiv:1805.11781`, and `arXiv:1307.4483v4`.
 
-**Open gaps:** PC-2059 cannot be closed until an experimental microwave campaign measures $w^2(t, L; \phi)$ (and/or coherent transmission statistics $P(s_a)$, $\langle\tilde{r}\rangle$) across $K \ge 6\text{--}8$ fixed-morphology metal-aggregate samples spanning $\phi - \phi_c \in [0.02, 0.20]$ with independently measured $\phi_{\mathrm{true}}$, independent $w_0$ / horn-depth calibration, and $\sigma_\xi / \xi \lesssim 4\text{--}6\%$. The 3D Anderson lattice model establishes universal 3D orthogonal critical scaling benchmarks, not a microscopic Maxwell simulation of irregular aluminum particles.
+**Open gaps:** PC-2059 cannot be closed until an experimental microwave campaign measures $w^2(t, L; \phi)$ (and/or coherent transmission statistics $P(s_a)$, $\langle\tilde{r}\rangle$) across multiple distinct filling fractions ($K_{\mathrm{uniq}} \ge 3$ for algebraic identifiability, with sample count, spacing, and precision targets set by a full power calculation accounting for finite sizes, irrelevant corrections, absorption, and correlated errors) on a single fixed-morphology family with independently measured $\phi_{\mathrm{true}}$ and independent $w_0$ / horn-depth calibration. The 3D Anderson lattice model establishes universal 3D orthogonal critical scaling benchmarks, not a microscopic Maxwell simulation of irregular aluminum particles.

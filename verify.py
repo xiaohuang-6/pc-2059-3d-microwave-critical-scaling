@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Self-contained verifier for PC-2059 (no third-party PDFs or external datasets required).
+"""Self-contained verifier for PC-2059 (revision-1; no third-party PDFs or external datasets required).
 
 Refuses Python optimization (-O / __debug__ == False) with exit code 2.
 Supports:
   bash verify.sh                 # Full verification + C++17 compile/check + SUMMARY_JSON
-  bash verify.sh --run-tamper    # Also executes isolated tamper-rejection test suite (22 tests)
+  bash verify.sh --run-tamper    # Also executes isolated tamper-rejection test suite (27 tests)
 """
 from __future__ import annotations
 
@@ -22,7 +22,6 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
@@ -120,12 +119,21 @@ def verify_analytics(certs: dict, ds: dict, audit: dict) -> dict:
     if str(sp.simplify(ser)) != certs["thm1a_sct_eqS4_laurent"]["formula"]:
         fail("SCT_LAURENT_MISMATCH: stored formula disagrees with SymPy")
 
-    # 1b. Fisher matrix rank & Cramér-Rao design check
+    # 1b. Fisher matrix rank proof (Rolle/Chebyshev) & local CRLB (no unsupported sigma thresholds)
     a0, phi_c, nu, phi = sp.symbols("a0 phi_c nu phi", real=True)
+    xs = sp.Symbol("x", positive=True)
+    c0, c1, c2 = sp.symbols("c0 c1 c2", real=True)
     ln_xi = a0 - nu * sp.log(phi - phi_c)
     if sp.simplify(sp.diff(ln_xi, phi_c) - nu / (phi - phi_c)) != 0:
         fail("FISHER_JACOBIAN_MISMATCH: d(ln xi)/d(phi_c)")
+    g_cheb = c0 + c1 / xs - c2 * sp.log(xs)
+    if sp.simplify(sp.diff(g_cheb, xs) - (-(c1 + c2 * xs) / xs**2)) != 0:
+        fail("FISHER_ROLLE_DERIV_MISMATCH")
+
+    forbidden_fisher_keys = {"sigma_rel_for_5sigma_vs_SCT", "sigma_rel_for_2sigma_vs_U", "sigma_rel_for_2sigma_vs_Sp"}
     for row in certs["thm1b_fisher_design"]["designs"]:
+        if any(k in row for k in forbidden_fisher_keys):
+            fail(f"FISHER_FORBIDDEN_SIGNIFICANCE_KEY: {row['design']} contains unsupported sigma threshold")
         phis = np.array(row["phis"], dtype=float)
         J = np.column_stack([np.ones_like(phis), 1.572 / (phis - 0.45), -np.log(phis - 0.45)])
         FIM = J.T @ J
@@ -133,16 +141,21 @@ def verify_analytics(certs: dict, ds: dict, audit: dict) -> dict:
         if rk != row["rank"]:
             fail(f"FISHER_RANK_MISMATCH: {row['design']} expected {row['rank']} got {rk}")
         if rk == 3:
-            se_nu = float(np.sqrt(np.linalg.inv(FIM)[2, 2]))
-            if abs(se_nu - row["se_nu_per_sigma_rel"]) > 1e-3:
-                fail(f"FISHER_CRLB_MISMATCH: {row['design']} expected {row['se_nu_per_sigma_rel']} got {se_nu}")
+            cov = np.linalg.inv(FIM)
+            se_a0, se_phic, se_nu = [float(v) for v in np.sqrt(np.diag(cov))]
+            rho12 = float(cov[1, 2] / (se_phic * se_nu))
+            if abs(se_nu - row["crlb_nu_per_siglnxi"]) > 1e-3:
+                fail(f"FISHER_CRLB_MISMATCH: {row['design']} expected {row['crlb_nu_per_siglnxi']} got {se_nu}")
+            if abs(se_phic - row["crlb_phic_per_siglnxi"]) > 1e-4:
+                fail(f"FISHER_CRLB_PHIC_MISMATCH: {row['design']}")
+            if abs(rho12 - row["rho_phic_nu"]) > 1e-3:
+                fail(f"FISHER_CORR_MISMATCH: {row['design']} expected {row['rho_phic_nu']} got {rho12}")
 
     # 1c. Absorption-masking effective exponent theorem
-    dphi, La, xi0 = sp.symbols("dphi La xi0", positive=True)
-    nup = sp.symbols("nup", positive=True)
-    xi_expr = xi0 * dphi**(-nup)
+    dphi, La = sp.symbols("dphi La", positive=True)
+    xi_expr = sp.exp(a0) * dphi**(-nu)
     nu_eff = sp.simplify(dphi * sp.diff(sp.log(1 / xi_expr + 1 / La), dphi))
-    if sp.simplify(nu_eff - nup / (1 + xi_expr / La)) != 0:
+    if sp.simplify(nu_eff - nu / (1 + xi_expr / La)) != 0:
         fail("ABS_MASK_IDENTITY_MISMATCH")
     r_sct = 1.572 - 1.0
     if abs(1.572 / (1.0 + r_sct) - 1.0) > 1e-12:
@@ -187,31 +200,81 @@ def verify_analytics(certs: dict, ds: dict, audit: dict) -> dict:
     gc = mp.findroot(lambda g: 2 - (1 + g) * mp.log(1 + 1 / g), mp.mpf("0.3"))
     if abs(gc - mp.mpf(certs["thm1g_beta_scaling_2203"]["g_c_root_80dps"])) > mp.mpf("1e-25"):
         fail("BETA_GC_ROOT_MISMATCH")
-
-    # 1h. Cross-paper phase diagram fit (2408 Table I)
     rows = ds["yamilov_2025_prl_table1"]["rows"]
-    fs = np.array([r["f"] for r in rows])
-    krs = np.array([r["kcr_c"] for r in rows])
-    ke = np.array([r["kcr_c_err"] for r in rows])
+    gcs = [r["g_c"] for r in rows]
+    if abs(float(np.mean(gcs)) - certs["thm1g_beta_scaling_2203"]["table1_2408_gc_mean_all4"]) > 1e-4:
+        fail("BETA_GC_ALL4_MEAN_MISMATCH")
+
+    # 1h. Comparable overlapping-PEC-sphere packing analysis strictly inside f in [0.48, 0.67]
+    fs = np.array([r["f"] for r in rows], float)
+    krs = np.array([r["kcr_c"] for r in rows], float)
+    ke = np.array([r["kcr_c_err"] for r in rows], float)
     Wmat = np.diag(1.0 / ke**2)
-    Xmat = np.vstack([np.ones_like(fs), fs]).T
-    beta = np.linalg.inv(Xmat.T @ Wmat @ Xmat) @ (Xmat.T @ Wmat @ krs)
-    stored_pd = certs["cross_paper_phase_diagram"]["linear_fit_2408_kcr_eq_a_plus_bf"]
-    if abs(float(beta[0]) - stored_pd["a"]) > 1e-4 or abs(float(beta[1]) - stored_pd["b"]) > 1e-4:
+    X1 = np.column_stack([np.ones_like(fs), fs])
+    cov1 = np.linalg.inv(X1.T @ Wmat @ X1)
+    beta1 = cov1 @ (X1.T @ Wmat @ krs)
+    X2 = np.column_stack([np.ones_like(fs), fs, fs**2])
+    cov2 = np.linalg.inv(X2.T @ Wmat @ X2)
+    beta2 = cov2 @ (X2.T @ Wmat @ krs)
+
+    pd = certs["cross_paper_phase_diagram"]
+    stored_pd = pd["linear_fit_2408_kcr_eq_a_plus_bf"]
+    if abs(float(beta1[0]) - stored_pd["a"]) > 1e-4 or abs(float(beta1[1]) - stored_pd["b"]) > 1e-4:
         fail("PHASE_DIAGRAM_FIT_MISMATCH")
-    kcr_60 = float(beta[0] + beta[1] * 0.60)
-    if abs(kcr_60 - certs["cross_paper_phase_diagram"]["comparisons"][0]["2408_pred_kcr_at_f"]) > 1e-4:
+    q60 = float(np.array([1.0, 0.60, 0.36]) @ beta2)
+    if abs(q60 - pd["quadratic_sensitivity_check"]["pred_kcr_at_f0p60"]) > 1e-4:
+        fail("PHASE_QUAD_FIT_MISMATCH")
+
+    # Guard against out-of-range extrapolation in comparable_overlapping_pec_comparisons
+    f_lo, f_hi = pd["fitted_f_range"]
+    if abs(f_lo - 0.48) > 1e-9 or abs(f_hi - 0.67) > 1e-9:
+        fail("PHASE_RANGE_MISMATCH")
+    comps = {c["case"]: c for c in pd["comparable_overlapping_pec_comparisons"]}
+    c_50_55 = comps["2203_Fig3_4d_PEC_r50nm_f0p48_vs_2408_r50nm_f0p55_row"]
+    c_25_48 = comps["2203_Fig4d_PEC_r50nm_f0p48_vs_2408_r25nm_f0p48_row"]
+    c_2606 = comps["2606_FDTD_PEC_r0p185cm_f0p60_vs_2408_WLS"]
+    for fval in [c_50_55["f_2408_row"], c_25_48["f_2408_row"], c_25_48["boolean_in_range_f0_if_ftrue_0p48"], c_2606["f_2606"], c_2606["2408_wls_pred_fc_at_kr0"]]:
+        if not (f_lo <= fval <= f_hi):
+            fail(f"PHASE_EXTRAPOLATION_FORBIDDEN: f={fval} outside [{f_lo}, {f_hi}]")
+    kr50_c = 2 * math.pi * 50.0 / 650.0
+    if abs(kr50_c / 0.44 - c_50_55["ratio_kr0_over_row_kcr"]) > 1e-3:
+        fail("PHASE_50NM_55PCT_RATIO_MISMATCH")
+    if abs(kr50_c / 0.22 - c_25_48["ratio_kr0_over_row_kcr"]) > 1e-3:
+        fail("PHASE_25NM_48PCT_RATIO_MISMATCH")
+    f0_48 = -math.log(1.0 - 0.48)
+    kcr_f0_48 = float(beta1[0] + beta1[1] * f0_48)
+    if abs(kcr_f0_48 - c_25_48["2408_wls_kcr_at_f0_in_range"]) > 1e-4:
+        fail("PHASE_BOOL_INRANGE_MISMATCH")
+    kcr_60 = float(beta1[0] + beta1[1] * 0.60)
+    if abs(kcr_60 - c_2606["2408_wls_pred_kcr_at_f0p60"]) > 1e-4:
         fail("PHASE_PRED_60_MISMATCH")
 
-    # 1i. Recompute Fig 4A and Fig 4B fits live from experimental_datasets.json
+    # 1i. Fig 4A/4B exact affine intercept equivalence + weighted residuals (NO chi2 p-values allowed!)
+    L_s, xi_s, zs_s, w0_s = sp.symbols("L xi zs w0", real=True)
+    eq2_s = w0_s**2 + 2 * (L_s - zs_s) * xi_s * (1 - xi_s / (4 * (L_s - zs_s)))
+    eqS12_s = w0_s**2 + 2 * (L_s - zs_s) * xi_s * (1 + xi_s / (2 * (L_s - zs_s)))
+    if sp.simplify(eqS12_s - eq2_s - sp.Rational(3, 2) * xi_s**2) != 0:
+        fail("FIG4_INTERCEPT_DIFF_MISMATCH")
+
+    def scan_no_pval(obj, path="fig4"):
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if k in ("p", "p_value", "p_val"):
+                    fail(f"FIG4_FORBIDDEN_PVAL_KEY: '{k}' found at {path}")
+                scan_no_pval(v, f"{path}.{k}")
+        elif isinstance(obj, list):
+            for i, it in enumerate(obj):
+                scan_no_pval(it, f"{path}[{i}]")
+    scan_no_pval(certs["fig4_reanalysis"])
+
     ptsA = ds["goicoechea_2026_fig4"]["panel_A_experiment"]["points"]
     LA = np.array([p["L_cm"] for p in ptsA])
     wA = np.array([p["w2_inf_cm2"] for p in ptsA])
-    sA = np.array([p["sigma_cm2"] for p in ptsA])
+    hA = np.array([p["sigma_cm2"] for p in ptsA])
     ptsB = ds["goicoechea_2026_fig4"]["panel_B_fdtd_pec"]["points"]
     LB = np.array([p["L_cm"] for p in ptsB])
     wB = np.array([p["w2_inf_cm2"] for p in ptsB])
-    sB = np.array([p["sigma_cm2"] for p in ptsB])
+    hB = np.array([p["sigma_cm2"] for p in ptsB])
 
     def eq2(L, xi, zs, w0):
         dz = L - zs
@@ -221,54 +284,66 @@ def verify_analytics(certs: dict, ds: dict, audit: dict) -> dict:
         dz = L - zs
         return w0**2 + 2.0 * dz * xi * (1.0 + xi / (2.0 * dz))
 
-    rA0 = minimize(lambda p: float(np.sum(((wA - eq2(LA, p[0], 3.0, 1.46)) / sA)**2)), [0.55])
-    rA_tip = minimize(lambda p: float(np.sum(((wA - eq2(LA, p[0], 4.5, 1.46)) / sA)**2)), [0.80])
-    rA_s12 = minimize(lambda p: float(np.sum(((wA - eqS12(LA, p[0], 4.5, 1.46)) / sA)**2)), [0.70])
-    rB0 = minimize(lambda p: float(np.sum(((wB - eqS12(LB, p[0], 4.5, math.sqrt(0.25**2 + 1.46**2))) / sB)**2)), [1.0])
+    rA0 = minimize(lambda p: float(np.sum(((wA - eq2(LA, p[0], 3.0, 1.46)) / hA)**2)), [0.55])
+    rA_tip = minimize(lambda p: float(np.sum(((wA - eq2(LA, p[0], 4.5, 1.46)) / hA)**2)), [0.80])
+    rA_s12 = minimize(lambda p: float(np.sum(((wA - eqS12(LA, p[0], 4.5, 1.46)) / hA)**2)), [0.70])
+    rB0 = minimize(lambda p: float(np.sum(((wB - eqS12(LB, p[0], 4.5, math.sqrt(0.25**2 + 1.46**2))) / hB)**2)), [1.0])
 
     stored_A = certs["fig4_reanalysis"]["panel_A_experiment"]
     stored_B = certs["fig4_reanalysis"]["panel_B_fdtd_pec"]
-    if abs(float(rA0.fun) - stored_A["eq2_z3p0_w01p46"]["chi2"]) > 1e-3:
-        fail("FIG4A_Z3_CHI2_MISMATCH")
-    if abs(float(rA_tip.fun) - stored_A["eq2_z4p5_w01p46_horntip"]["chi2"]) > 1e-3:
-        fail("FIG4A_Z45_CHI2_MISMATCH")
-    if abs(float(rA_s12.fun) - stored_A["eqS12_z4p5_w01p46_horntip"]["chi2"]) > 1e-3:
-        fail("FIG4A_S12_CHI2_MISMATCH")
-    if abs(float(rB0.fun) - stored_B["eqS12_z4p5_w0_1p481"]["chi2"]) > 1e-3:
-        fail("FIG4B_CHI2_MISMATCH")
+    if abs(float(rA0.fun) - stored_A["eq2_z3p0_w01p46"]["Sw"]) > 1e-3:
+        fail("FIG4A_Z3_SW_MISMATCH")
+    if abs(float(rA_tip.fun) - stored_A["eq2_z4p5_w01p46_horntip_sensitivity"]["Sw"]) > 1e-3:
+        fail("FIG4A_Z45_SW_MISMATCH")
+    if abs(float(rA_s12.fun) - stored_A["eqS12_z4p5_w01p46_horntip_sensitivity"]["Sw"]) > 1e-3:
+        fail("FIG4A_S12_SW_MISMATCH")
+    if abs(float(rB0.fun) - stored_B["eqS12_z4p5_w0_1p481"]["Sw"]) > 1e-3:
+        fail("FIG4B_SW_MISMATCH")
+
+    wres_A0 = (wA - eq2(LA, float(rA0.x[0]), 3.0, 1.46)) / hA
+    if max(abs(float(a) - b) for a, b in zip(wres_A0, stored_A["eq2_z3p0_w01p46"]["weighted_residuals"])) > 2e-3:
+        fail("FIG4A_WRES_MISMATCH")
+    affA = stored_A["affine_equivalence"]
+    if abs((affA["zshift_equiv_eqS12_w01p46_cm"] - affA["zshift_equiv_eq2_w01p46_cm"]) - 0.75 * affA["xi_cm"]) > 1e-4:
+        fail("FIG4A_AFFINE_SHIFT_MISMATCH")
 
     # Cross-check audit numeric fields against live recomputation
     aud_map = {e["id"]: e for e in audit["checked_by_calculation"]}
-    if abs(aud_map["audit_2606_fig4A_horn_depth"]["computed_chi2_z3p0_dof4"] - float(rA0.fun)) > 1e-3:
+    if abs(aud_map["audit_2606_fig4A_horn_depth"]["computed_Sw_z3p0_dof4"] - float(rA0.fun)) > 1e-3:
         fail("AUDIT_FIG4A_MISMATCH")
-    if abs(aud_map["audit_2606_fig4B_small_L"]["computed_chi2_all5_dof4"] - float(rB0.fun)) > 1e-3:
+    if abs(aud_map["audit_2606_fig4B_small_L"]["computed_Sw_all5_dof4"] - float(rB0.fun)) > 1e-3:
         fail("AUDIT_FIG4B_MISMATCH")
+    if abs(aud_map["audit_2408_phase_boundary_vs_2203_2606"]["printed_2408_r50nm_f0p55_kcr"] - 0.44) > 1e-6:
+        fail("AUDIT_2408_R50_MISMATCH")
     p_1805 = float(chi2_dist.sf(112.1, 117 - 7))
-    if abs(p_1805 - aud_map["audit_1307_1805_dof_chi2"]["printed_1805_all_p_analytic" if False else "computed_1805_all_p_analytic"]) > 1e-4:
+    if abs(p_1805 - aud_map["audit_1307_1805_dof_chi2"]["computed_1805_all_p_analytic"]) > 1e-4:
         fail("AUDIT_1805_PVAL_MISMATCH")
 
     return {
         "sct_nu_exact": 1,
         "sct_laurent_diff_1e12": float(certs["thm1a_sct_eqS4_laurent"]["check_eps_1e-12_abs_diff"]),
-        "fisher_K6_sigrel_5sig_sct": certs["thm1b_fisher_design"]["designs"][4]["sigma_rel_for_5sigma_vs_SCT"],
+        "fisher_K6_crlb_nu_per_siglnxi": certs["thm1b_fisher_design"]["designs"][4]["crlb_nu_per_siglnxi"],
+        "fisher_K6_rho_phic_nu": certs["thm1b_fisher_design"]["designs"][4]["rho_phic_nu"],
         "abs_mask_xi_over_La_nu1": round(r_sct, 6),
         "cumulant_k4_coeff": "96/35",
         "atas_poisson_rtilde": round(float(rt_pois), 6),
         "atas_goe_w_rtilde": round(float(rt_goe_w), 6),
         "mw_al22_delta_s_um": round(ds_al_um, 5),
         "beta_gc_root": round(float(gc), 6),
-        "kcr_2408_at_f60": round(kcr_60, 5),
-        "kr_2606_fdtd": certs["cross_paper_phase_diagram"]["comparisons"][0]["kr"],
-        "fig4A_chi2_z3p0": round(float(rA0.fun), 4),
-        "fig4A_p_z3p0": round(float(chi2_dist.sf(rA0.fun, 4)), 4),
+        "kcr_2408_at_f60_lin": round(kcr_60, 5),
+        "kcr_2408_at_f60_quad": round(q60, 5),
+        "kr0_2606_fdtd_pulse": c_2606["kr0_pulse_center"],
+        "ratio_2203_r50_vs_2408_f55": c_50_55["ratio_kr0_over_row_kcr"],
+        "ratio_2203_r50_vs_2408_r25_f48": c_25_48["ratio_kr0_over_row_kcr"],
+        "kcr_2408_inrange_f0_0p6539": round(kcr_f0_48, 5),
+        "fig4A_Sw_z3p0": round(float(rA0.fun), 4),
         "fig4A_xi_z3p0_cm": round(float(rA0.x[0]), 4),
-        "fig4A_chi2_eq2_z4p5": round(float(rA_tip.fun), 4),
-        "fig4A_p_eq2_z4p5": round(float(chi2_dist.sf(rA_tip.fun, 4)), 4),
+        "fig4A_Sw_eq2_z4p5": round(float(rA_tip.fun), 4),
         "fig4A_xi_eq2_z4p5_cm": round(float(rA_tip.x[0]), 4),
-        "fig4A_chi2_s12_z4p5": round(float(rA_s12.fun), 4),
+        "fig4A_Sw_s12_z4p5": round(float(rA_s12.fun), 4),
         "fig4A_xi_s12_z4p5_cm": round(float(rA_s12.x[0]), 4),
-        "fig4B_chi2_all5": round(float(rB0.fun), 4),
-        "fig4B_p_all5": round(float(chi2_dist.sf(rB0.fun, 4)), 4),
+        "fig4A_affine_xi_cm": affA["xi_cm"],
+        "fig4B_Sw_all5": round(float(rB0.fun), 4),
         "fig4B_xi_all5_cm": round(float(rB0.x[0]), 4),
         "fig4B_eta_powerlaw": stored_B["eqS12_z4p5_xi_powerlaw"]["eta"],
     }
@@ -300,7 +375,6 @@ def verify_sim_data(data_dir: Path) -> dict:
     if max_ed_res > 1e-13:
         fail(f"SIM_ED_RESID_VIOLATION: {max_ed_res}")
 
-    # Recompute 1-param FSS fit on L >= 4 to ensure JSON matches CSV
     L = np.array([int(r["L"]) for r in tmm], float)
     W = np.array([float(r["W"]) for r in tmm], float)
     G = np.array([float(r["Gamma"]) for r in tmm], float)
@@ -310,7 +384,7 @@ def verify_sim_data(data_dir: Path) -> dict:
         w = (W - Wc) / Wc
         phi = (b1 * w + b2 * w**2) * (L**a1)
         return F0 + phi + F2 * phi**2 + F3 * phi**3
-    res = least_squares(lambda p: (m1p(p) - G) / sG, [16.54, 1/1.57, 1.3, 0.0, 1.73, 0.0, 0.0], method="lm", max_nfev=20000)
+    res = least_squares(lambda p: (m1p(p) - G) / sG, [16.54, 1 / 1.57, 1.3, 0.0, 1.73, 0.0, 0.0], method="lm", max_nfev=20000)
     chi2_1p = float(np.sum(res.fun**2))
     if abs(chi2_1p - sa["fss_1param_all_L"]["chi2"]) > 0.05:
         fail(f"SIM_FSS_1P_MISMATCH: recomputed {chi2_1p} vs stored {sa['fss_1param_all_L']['chi2']}")
@@ -365,7 +439,7 @@ def compile_and_check_cpp(cpp_src: Path) -> dict:
 
 
 def run_tamper_suite(root: Path) -> tuple[int, int]:
-    """22 isolated tamper mutations verifying verify.py catches every defect with expected tag."""
+    """27 isolated tamper mutations verifying verify.py catches every defect with expected tag."""
     tests = []
 
     def mutate_case(name: str, expected_tag: str, mutator):
@@ -387,22 +461,27 @@ def run_tamper_suite(root: Path) -> tuple[int, int]:
     mutate_case("audit_bool_confirmed", "AUDIT_HARDCODED_BOOL", lambda d: edit_json(d / "data/primary_sources_audit.json", lambda j: j["manual_reading_only"][0].__setitem__("confirmed", True)))
     mutate_case("audit_empty_manual", "AUDIT_SPLIT_INVALID", lambda d: edit_json(d / "data/primary_sources_audit.json", lambda j: j.__setitem__("manual_reading_only", [])))
 
-    # Analytic certificate mutations (10)
+    # Analytic certificate mutations (12)
     mutate_case("sct_nu_tamper", "SCT_EXPONENT_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["thm1a_sct_eqS4_laurent"].__setitem__("nu_SCT_exact", 1.572)))
     mutate_case("sct_formula_tamper", "SCT_LAURENT_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["thm1a_sct_eqS4_laurent"].__setitem__("formula", "3/eps")))
     mutate_case("fisher_rank_tamper", "FISHER_RANK_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["thm1b_fisher_design"]["designs"][0].__setitem__("rank", 3)))
-    mutate_case("fisher_crlb_tamper", "FISHER_CRLB_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["thm1b_fisher_design"]["designs"][4].__setitem__("se_nu_per_sigma_rel", 0.5)))
+    mutate_case("fisher_crlb_tamper", "FISHER_CRLB_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["thm1b_fisher_design"]["designs"][4].__setitem__("crlb_nu_per_siglnxi", 0.5)))
+    mutate_case("fisher_sig_key_injected", "FISHER_FORBIDDEN_SIGNIFICANCE_KEY", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["thm1b_fisher_design"]["designs"][4].__setitem__("sigma_rel_for_5sigma_vs_SCT", 0.064)))
     mutate_case("cumulant_k4_tamper", "CUMULANT_STORED_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["thm1d_transmission_cumulants_2408"]["cumulants_exact"].__setitem__("kappa_4_times_g^3", "136/35")))
     mutate_case("atas_poisson_tamper", "ATAS_POISSON_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["thm1e_atas_2013_ratios"]["Poisson"].__setitem__("r_tilde_mean_80dps", "0.39")))
     mutate_case("atas_goe_tamper", "ATAS_GOE_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["thm1e_atas_2013_ratios"]["GOE_W"].__setitem__("r_tilde_mean_80dps", "0.53")))
     mutate_case("mw_skin_depth_tamper", "MW_SKIN_DEPTH_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["thm1f_microwave_drude_si_22p25GHz"]["materials"]["crystalline_Al"].__setitem__("skin_depth_um", 0.1)))
     mutate_case("beta_gc_tamper", "BETA_GC_ROOT_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["thm1g_beta_scaling_2203"].__setitem__("g_c_root_80dps", "0.5")))
     mutate_case("phase_fit_tamper", "PHASE_DIAGRAM_FIT_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["cross_paper_phase_diagram"]["linear_fit_2408_kcr_eq_a_plus_bf"].__setitem__("b", 4.0)))
+    mutate_case("phase_extrap_tamper", "PHASE_EXTRAPOLATION_FORBIDDEN", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["cross_paper_phase_diagram"]["comparable_overlapping_pec_comparisons"][1].__setitem__("boolean_in_range_f0_if_ftrue_0p48", 0.9163)))
 
-    # Fig 4 reanalysis & simulation mutations (5)
-    mutate_case("fig4A_z3_tamper", "FIG4A_Z3_CHI2_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["fig4_reanalysis"]["panel_A_experiment"]["eq2_z3p0_w01p46"].__setitem__("chi2", 1.23)))
-    mutate_case("fig4A_z45_tamper", "FIG4A_Z45_CHI2_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["fig4_reanalysis"]["panel_A_experiment"]["eq2_z4p5_w01p46_horntip"].__setitem__("chi2", 9.99)))
-    mutate_case("fig4B_chi2_tamper", "FIG4B_CHI2_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["fig4_reanalysis"]["panel_B_fdtd_pec"]["eqS12_z4p5_w0_1p481"].__setitem__("chi2", 2.0)))
+    # Fig 4 reanalysis, packing ratio & simulation mutations (7)
+    mutate_case("phase_50nm_55pct_tamper", "PHASE_50NM_55PCT_RATIO_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["cross_paper_phase_diagram"]["comparable_overlapping_pec_comparisons"][0].__setitem__("ratio_kr0_over_row_kcr", 2.23)))
+    mutate_case("fig4_pval_injected", "FIG4_FORBIDDEN_PVAL_KEY", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["fig4_reanalysis"]["panel_A_experiment"]["eq2_z3p0_w01p46"].__setitem__("p", 0.0773)))
+    mutate_case("fig4A_z3_tamper", "FIG4A_Z3_SW_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["fig4_reanalysis"]["panel_A_experiment"]["eq2_z3p0_w01p46"].__setitem__("Sw", 1.23)))
+    mutate_case("fig4A_z45_tamper", "FIG4A_Z45_SW_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["fig4_reanalysis"]["panel_A_experiment"]["eq2_z4p5_w01p46_horntip_sensitivity"].__setitem__("Sw", 9.99)))
+    mutate_case("fig4A_wres_tamper", "FIG4A_WRES_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["fig4_reanalysis"]["panel_A_experiment"]["eq2_z3p0_w01p46"].__setitem__("weighted_residuals", [0.0, 0.0, 0.0, 0.0, 0.0])))
+    mutate_case("fig4B_sw_tamper", "FIG4B_SW_MISMATCH", lambda d: edit_json(d / "data/analytic_certificates.json", lambda j: j["fig4_reanalysis"]["panel_B_fdtd_pec"]["eqS12_z4p5_w0_1p481"].__setitem__("Sw", 2.0)))
     mutate_case("sim_rgf_unit_tamper", "SIM_RGF_UNITARITY_VIOLATION", lambda d: (d / "data/rgf_summary.csv").write_text((d / "data/rgf_summary.csv").read_text().replace("1.99840144432528e-15", "1.0e-5")))
     mutate_case("sim_fss_tamper", "SIM_FSS_1P_MISMATCH", lambda d: edit_json(d / "data/sim_analysis.json", lambda j: j["fss_1param_all_L"].__setitem__("chi2", 10.0)))
 

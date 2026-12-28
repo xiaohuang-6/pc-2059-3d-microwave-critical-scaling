@@ -1,5 +1,5 @@
 {
-  "schema": "pc-2059-analytic-certs/1",
+  "schema": "pc-2059-analytic-certs/2",
   "mpmath_dps": 80,
   "thm1a_sct_eqS4_laurent": {
     "formula": "3*(-3*eps**3 - 6*eps**2 - 4*eps + 8)/(16*eps)",
@@ -9,7 +9,11 @@
     "check_eps_1e-12_abs_diff": "9.375e-38"
   },
   "thm1b_fisher_design": {
-    "parameterization": "ln xi(phi) = ln xi0 - nu * ln(phi - phi_c)",
+    "parameterization": "ln xi(phi) = a0 - nu * ln(phi - phi_c), a0 = ln xi0",
+    "likelihood": "ln(xi_hat_i) ~ N(a0 - nu * ln(phi_i - phi_c), sigma_lnxi^2), independent with known constant sigma_lnxi > 0 (equal to sigma_xi/xi at leading order for small relative error)",
+    "bound_type": "Local asymptotic Cramer-Rao lower bound (exact Fisher matrix I = sigma_lnxi^{-2} J^T J evaluated at fiducial phi_c=0.45, nu=1.572)",
+    "rank_theorem": "rank(I) = min(K_uniq, 3) for any positive-definite covariance Sigma: setting x = phi - phi_c > 0, g(x) = c0 + c1/x - c2*ln(x) has g'(x) = -(c1 + c2*x)/x^2 with at most one positive root, so by Rolle's theorem g has at most two distinct positive roots.",
+    "caveat": "Algebraic identifiability of (a0, phi_c, nu) requires K_uniq >= 3 distinct phi_i > phi_c on a single morphology branch. No minimum sample count for hypothesis testing or significance level is established here; that requires a dedicated power calculation accounting for finite system sizes, irrelevant scaling corrections, nuisance parameters (w0, z_shift), absorption, and correlated measurement uncertainties.",
     "phi_c_ref": 0.45,
     "nu_ref": 1.572,
     "designs": [
@@ -30,13 +34,12 @@
           0.62
         ],
         "rank": 3,
-        "se_nu_per_sigma_rel": 7.2523,
-        "se_phic_per_sigma_rel": 0.38996,
-        "sigma_rel_for_5sigma_vs_SCT": 0.01577,
-        "sigma_rel_for_2sigma_vs_U": 0.00979,
-        "sigma_rel_for_2sigma_vs_Sp": 0.01358,
-        "se_nu_at_5pct": 0.3626,
-        "se_nu_at_10pct": 0.7252
+        "crlb_a0_per_siglnxi": 9.9383,
+        "crlb_phic_per_siglnxi": 0.38996,
+        "crlb_nu_per_siglnxi": 7.2523,
+        "rho_phic_nu": -0.9873,
+        "crlb_nu_at_siglnxi_0p05": 0.3626,
+        "crlb_nu_at_siglnxi_0p10": 0.7252
       },
       {
         "design": "K4_tight",
@@ -48,13 +51,12 @@
           0.62
         ],
         "rank": 3,
-        "se_nu_per_sigma_rel": 4.5284,
-        "se_phic_per_sigma_rel": 0.21327,
-        "sigma_rel_for_5sigma_vs_SCT": 0.02526,
-        "sigma_rel_for_2sigma_vs_U": 0.01568,
-        "sigma_rel_for_2sigma_vs_Sp": 0.02175,
-        "se_nu_at_5pct": 0.2264,
-        "se_nu_at_10pct": 0.4528
+        "crlb_a0_per_siglnxi": 6.7924,
+        "crlb_phic_per_siglnxi": 0.21327,
+        "crlb_nu_per_siglnxi": 4.5284,
+        "rho_phic_nu": -0.9786,
+        "crlb_nu_at_siglnxi_0p05": 0.2264,
+        "crlb_nu_at_siglnxi_0p10": 0.4528
       },
       {
         "design": "K5_balanced",
@@ -67,13 +69,12 @@
           0.62
         ],
         "rank": 3,
-        "se_nu_per_sigma_rel": 3.0396,
-        "se_phic_per_sigma_rel": 0.12038,
-        "sigma_rel_for_5sigma_vs_SCT": 0.03764,
-        "sigma_rel_for_2sigma_vs_U": 0.02336,
-        "sigma_rel_for_2sigma_vs_Sp": 0.03241,
-        "se_nu_at_5pct": 0.152,
-        "se_nu_at_10pct": 0.304
+        "crlb_a0_per_siglnxi": 4.9856,
+        "crlb_phic_per_siglnxi": 0.12038,
+        "crlb_nu_per_siglnxi": 3.0396,
+        "rho_phic_nu": -0.9711,
+        "crlb_nu_at_siglnxi_0p05": 0.152,
+        "crlb_nu_at_siglnxi_0p10": 0.304
       },
       {
         "design": "K6_wide",
@@ -87,13 +88,12 @@
           0.64
         ],
         "rank": 3,
-        "se_nu_per_sigma_rel": 1.7887,
-        "se_phic_per_sigma_rel": 0.05614,
-        "sigma_rel_for_5sigma_vs_SCT": 0.06396,
-        "sigma_rel_for_2sigma_vs_U": 0.03969,
-        "sigma_rel_for_2sigma_vs_Sp": 0.05507,
-        "se_nu_at_5pct": 0.0894,
-        "se_nu_at_10pct": 0.1789
+        "crlb_a0_per_siglnxi": 3.1838,
+        "crlb_phic_per_siglnxi": 0.05614,
+        "crlb_nu_per_siglnxi": 1.7887,
+        "rho_phic_nu": -0.954,
+        "crlb_nu_at_siglnxi_0p05": 0.0894,
+        "crlb_nu_at_siglnxi_0p10": 0.1789
       },
       {
         "design": "K8_dense",
@@ -109,13 +109,12 @@
           0.65
         ],
         "rank": 3,
-        "se_nu_per_sigma_rel": 1.5009,
-        "se_phic_per_sigma_rel": 0.04953,
-        "sigma_rel_for_5sigma_vs_SCT": 0.07622,
-        "sigma_rel_for_2sigma_vs_U": 0.0473,
-        "sigma_rel_for_2sigma_vs_Sp": 0.06563,
-        "se_nu_at_5pct": 0.075,
-        "se_nu_at_10pct": 0.1501
+        "crlb_a0_per_siglnxi": 2.6474,
+        "crlb_phic_per_siglnxi": 0.04953,
+        "crlb_nu_per_siglnxi": 1.5009,
+        "rho_phic_nu": -0.9476,
+        "crlb_nu_at_siglnxi_0p05": 0.075,
+        "crlb_nu_at_siglnxi_0p10": 0.1501
       }
     ]
   },
@@ -235,224 +234,619 @@
         "4Rs_over_Z0_loss_ratio": 0.016142935149272286,
         "omega_eps0_over_sigma": 3.257429440420133e-05
       }
-    }
+    },
+    "defective_Al_2203_at_20GHz_skin_depth_um": 18.256
   },
   "thm1g_beta_scaling_2203": {
     "formula": "beta(g) = 2 - (1+g)*ln(1 + 1/g)",
     "asymptotic_large_g": "-eps**3/12 + eps**2/6 - eps/2 + 1",
     "g_c_root_80dps": "0.255000974915975265774917852296",
-    "g_c_root_resid_80dps": "0.0"
+    "g_c_root_resid_80dps": "0.0",
+    "table1_2408_gc_all4": [
+      0.4,
+      0.27,
+      0.23,
+      0.24
+    ],
+    "table1_2408_gc_mean_all4": 0.285,
+    "table1_2408_gc_mean_r_ge_50nm": 0.2467
   },
   "cross_paper_phase_diagram": {
+    "scope": "Comparable overlapping PEC sphere ensembles strictly within fitted range f in [0.48, 0.67]. Pulse centers (kr0) are explicitly distinguished from measured mobility edges (k_c*r).",
+    "fitted_f_range": [
+      0.48,
+      0.67
+    ],
     "linear_fit_2408_kcr_eq_a_plus_bf": {
       "a": -1.4437,
+      "a_se": 0.08718,
       "b": 3.45933,
-      "chi2": 2.29872,
+      "b_se": 0.17073,
+      "Sw_weighted_resid_sq": 2.29872,
       "dof": 2,
-      "p_value": 0.31684,
-      "f_intercept_kcr0": 0.41733
+      "weighted_residuals": [
+        0.3218,
+        -0.9468,
+        -0.2165,
+        1.1189
+      ],
+      "p_value_if_indep_1sigma_gaussian": 0.31684,
+      "consecutive_slopes": [
+        3.1429,
+        3.6667,
+        4.5
+      ],
+      "f_intercept_kcr0_note": "Outside fitted range; not used for predictions.",
+      "explicit_assumptions": [
+        "Linearity of k_c*r(f) across f in [0.48, 0.67] (note consecutive slopes steepen: 3.14, 3.67, 4.50).",
+        "Table I printed uncertainties (0.01, 0.02, 0.03, 0.05) treated as independent 1-sigma Gaussian standard errors without published covariance.",
+        "PEC Maxwell scale invariance assumed between 2408 LxLxL cubes (L/lambda0 in {3,5,7}) and 2203/2606 wide slabs.",
+        "No extrapolation outside f in [0.48, 0.67]."
+      ]
     },
-    "comparisons": [
+    "quadratic_sensitivity_check": {
+      "coeffs_c0_c1_c2": [
+        0.04175,
+        -2.02382,
+        4.99051
+      ],
+      "Sw_weighted_resid_sq": 0.03338,
+      "dof": 1,
+      "weighted_residuals": [
+        -0.0126,
+        0.0863,
+        -0.1394,
+        0.0795
+      ],
+      "pred_kcr_at_f0p60": 0.62404,
+      "pred_kcr_at_f0p60_se": 0.01855,
+      "pred_kcr_at_f0p65393": 0.85236,
+      "pred_kcr_at_f0p65393_se": 0.03461
+    },
+    "table1_reference_rows": [
       {
-        "case": "2606_FDTD_PEC_r0.185cm_22GHz_phi0.60",
-        "f_reported": 0.6,
-        "kr": 0.85301,
-        "2408_pred_kcr_at_f": 0.6319,
-        "2408_pred_kcr_se": 0.0178,
-        "2408_pred_fc_at_kr": 0.66392,
-        "ratio_kr_over_kcr": 1.3499,
-        "f0_if_frep_is_ftrue": 0.91629,
-        "2408_kcr_at_f0": 1.72606,
-        "kr_below_kcr_if_mismatch": true
+        "r_nm": 25,
+        "f": 0.48,
+        "kcr_c": 0.22,
+        "kcr_c_err": 0.01,
+        "lambda_c_nm": 714.0,
+        "g_c": 0.4
       },
       {
-        "case": "2606_Exp_Al_r0.20cm_22.25GHz_phi0.60",
-        "f_reported": 0.6,
-        "kr": 0.93265,
-        "2408_pred_kcr_at_f": 0.6319,
-        "2408_pred_fc_at_kr": 0.68694,
-        "ratio_kr_over_kcr": 1.4759,
-        "f0_if_frep_is_ftrue": 0.91629,
-        "2408_kcr_at_f0": 1.72606,
-        "kr_below_kcr_if_mismatch": true
+        "r_nm": 50,
+        "f": 0.55,
+        "kcr_c": 0.44,
+        "kcr_c_err": 0.02,
+        "lambda_c_nm": 714.0,
+        "g_c": 0.27
       },
       {
-        "case": "2203_Fig4e_Al_r0.28cm_20GHz_phi0.60",
-        "f_reported": 0.6,
-        "kr": 1.17367,
-        "2408_pred_kcr_at_f": 0.6319,
-        "2408_pred_fc_at_kr": 0.75661,
-        "ratio_kr_over_kcr": 1.8574,
-        "f0_if_frep_is_ftrue": 0.91629,
-        "2408_kcr_at_f0": 1.72606,
-        "kr_below_kcr_if_mismatch": true
+        "r_nm": 75,
+        "f": 0.61,
+        "kcr_c": 0.66,
+        "kcr_c_err": 0.03,
+        "lambda_c_nm": 714.0,
+        "g_c": 0.23
       },
       {
-        "case": "2203_PEC_r50nm_650nm_f0.48",
-        "f_reported": 0.48,
-        "kr": 0.48332,
-        "2408_pred_kcr_at_f": 0.21678,
-        "2408_pred_fc_at_kr": 0.55705,
-        "ratio_kr_over_kcr": 2.2295,
-        "f0_if_frep_is_ftrue": 0.65393,
-        "2408_kcr_at_f0": 0.81845,
-        "kr_below_kcr_if_mismatch": true
+        "r_nm": 100,
+        "f": 0.67,
+        "kcr_c": 0.93,
+        "kcr_c_err": 0.05,
+        "lambda_c_nm": 675.61,
+        "g_c": 0.24
       }
     ],
-    "boolean_overlap_check_ftrue_from_2408_f0": [
-      0.3812,
-      0.4231,
-      0.4566,
-      0.4883
+    "comparable_overlapping_pec_comparisons": [
+      {
+        "case": "2203_Fig3_4d_PEC_r50nm_f0p48_vs_2408_r50nm_f0p55_row",
+        "observable_type": "pulse_center_and_bandwidth_vs_mobility_edge",
+        "f_2203": 0.48,
+        "f_2408_row": 0.55,
+        "r_nm_2203": 50,
+        "r_nm_2408_row": 50,
+        "pulse_center_lambda0_nm": 650.0,
+        "pulse_band_nm_pm45": [
+          605.0,
+          695.0
+        ],
+        "kr0_pulse_center": 0.48332,
+        "kr_pulse_band": [
+          0.45203,
+          0.51927
+        ],
+        "2408_row_kcr": 0.44,
+        "2408_row_kcr_err": 0.02,
+        "2408_row_lambda_c_nm": 714.0,
+        "ratio_kr0_over_row_kcr": 1.0985,
+        "ratio_band_over_row_kcr": [
+          1.0273,
+          1.1802
+        ],
+        "note": "Matches sphere radius r=50 nm directly, but compares different filling fractions (0.48 vs 0.55) and a pulse center (650 nm) against a mobility edge (~714 nm). Note 2203 Fig. 3c/d also plots f=0.55 without reporting a single omega_c."
+      },
+      {
+        "case": "2203_Fig4d_PEC_r50nm_f0p48_vs_2408_r25nm_f0p48_row",
+        "observable_type": "pulse_center_and_bandwidth_vs_mobility_edge",
+        "f_2203": 0.48,
+        "f_2408_row": 0.48,
+        "r_nm_2203": 50,
+        "r_nm_2408_row": 25,
+        "pulse_center_lambda0_nm": 650.0,
+        "pulse_band_nm_pm45": [
+          605.0,
+          695.0
+        ],
+        "kr0_pulse_center": 0.48332,
+        "2408_row_kcr": 0.22,
+        "2408_row_kcr_err": 0.01,
+        "2408_wls_pred_kcr_at_f0p48": 0.21678,
+        "2408_wls_pred_kcr_se": 0.00973,
+        "ratio_kr0_over_row_kcr": 2.1969,
+        "ratio_kr0_over_wls_kcr": 2.2295,
+        "2408_wls_pred_fc_at_kr0": 0.55705,
+        "boolean_in_range_f0_if_ftrue_0p48": 0.65393,
+        "2408_wls_kcr_at_f0_in_range": 0.81845,
+        "2408_wls_kcr_at_f0_se": 0.02627,
+        "2408_quad_kcr_at_f0_in_range": 0.85236,
+        "note": "Identifies the r=25 nm reference row at f=0.48 (mobility edge lambda_c ~ 714 nm at r=25 nm; ~1428 nm at r=50 nm under PEC scale invariance). Boolean-overlap f0 = -ln(1-0.48) = 0.65393 lies strictly inside [0.48, 0.67]."
+      },
+      {
+        "case": "2606_FDTD_PEC_r0p185cm_f0p60_vs_2408_WLS",
+        "observable_type": "pulse_center_vs_mobility_edge",
+        "f_2606": 0.6,
+        "r_cm_2606": 0.185,
+        "pulse_center_f0_GHz": 22.0,
+        "kr0_pulse_center": 0.85301,
+        "kr0_using_printed_lam_1p36cm": 0.8547,
+        "2408_wls_pred_kcr_at_f0p60": 0.6319,
+        "2408_wls_pred_kcr_se": 0.0178,
+        "2408_quad_pred_kcr_at_f0p60": 0.62404,
+        "ratio_kr0_over_wls_kcr": 1.3499,
+        "ratio_kr0_over_quad_kcr": 1.3669,
+        "2408_wls_pred_fc_at_kr0": 0.66392,
+        "boolean_inverse_note": "f0 = -ln(1-0.60) = 0.9163 lies outside [0.48, 0.67] and is NOT extrapolated; use forward mapping of 2408 Table I rows instead.",
+        "note": "Compares a pulse center (22 GHz; bandwidth not reported in 2606 FDTD text) against an interpolated mobility edge at f=0.60 inside [0.48, 0.67]."
+      }
     ],
-    "caveat": "Conditional comparison: private sphere-generation scripts were not inspected; mismatch may reflect nominal vs true excluded volume fraction, aspect ratio/BCs (cube vs slab), or finite-size crossover vs asymptotic mobility edge."
+    "boolean_overlap_forward_2408_f0_to_ftrue": [
+      {
+        "f0_nominal": 0.48,
+        "f_true_1_minus_exp": 0.3812,
+        "tabulated_kcr": 0.22
+      },
+      {
+        "f0_nominal": 0.55,
+        "f_true_1_minus_exp": 0.4231,
+        "tabulated_kcr": 0.44
+      },
+      {
+        "f0_nominal": 0.61,
+        "f_true_1_minus_exp": 0.4566,
+        "tabulated_kcr": 0.66
+      },
+      {
+        "f0_nominal": 0.67,
+        "f_true_1_minus_exp": 0.4883,
+        "tabulated_kcr": 0.93
+      }
+    ],
+    "excluded_non_comparable_cases": [
+      {
+        "case": "2606_Exp_Al_irregular_particles_phi0p60",
+        "reason": "Weighed physical volume fraction of irregular, non-overlapping aluminum particles (typical radius ~2 mm) with finite conductivity; not an overlapping PEC sphere ensemble. Also reports pulse center 22.25 GHz (1.5 GHz width), not a mobility edge."
+      },
+      {
+        "case": "2203_Fig4e_defective_Al_r0p28cm_f0p60",
+        "reason": "Finite-conductivity defective Al (sigma0 = 3.8e4 S/m, skin depth delta_s = 18.256 um at 20 GHz, ds/r = 0.00652, alpha ~ 0.2 cm^-1) in a slab at pulse frequency ~20 GHz; not a lossless overlapping PEC sphere ensemble.",
+        "skin_depth_at_20GHz_um": 18.256
+      }
+    ],
+    "caveat": "Conditional comparison only: private Tidy3D sphere-generation scripts were not inspected, so nominal vs overlap-corrected volume fraction, geometry/BC differences (cube vs slab), discretization, and pulse-center vs mobility-edge definitions cannot be uniquely separated."
   },
   "fig4_reanalysis": {
+    "observable_difference_and_intercept_algebra": {
+      "framing": "Sensitivity test of detection-plane placement; NOT a proven error in arXiv:2606.04897v1 (SM p. S6 states microwave field still propagates inside the horn, treating detection at z=L).",
+      "surface_eq2_eqS11": "Transmitted flux T = -D * dC/dz|_{z=L} with boundary condition Eq. (S5); affine expansion w2_surf(L) = 2*xi*L + (w0^2 - 2*xi*z_shift - xi^2/2).",
+      "interior_eqS12": "Interior energy-density Green's function C(z=L-1.5 cm) without -D*d/dz; affine expansion w2_int(L) = 2*xi*L + (w0^2 - 2*xi*z_shift + xi^2).",
+      "intercept_difference_int_minus_surf": "3*xi^2/2",
+      "equivalent_zshift_diff_int_minus_surf": "3*xi/4",
+      "bar_definition_and_covariance_note": "arXiv:2606.04897v1 does not specify whether Fig. 4 error bars represent 1-sigma SD, SEM, or temporal fluctuation over t>7 ns (exp) / t>15 ns (sim), nor inter-L covariance (experiment increments L by adding particles to the same container, SM p. S2). Therefore weighted residual sums Sw, Sw/dof, RMS, and individual weighted residuals r_i = (y_i - yhat_i)/h_i are reported without chi2 p-values or significance tests."
+    },
     "panel_A_experiment": {
+      "L_cm": [
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0
+      ],
       "eq2_z3p0_w01p46": {
         "xi_cm": 0.55661,
-        "chi2": 8.42235,
+        "Sw": 8.42235,
         "dof": 4,
-        "p": 0.07728
+        "Sw_over_dof": 2.1056,
+        "rms_cm2": 0.7027,
+        "max_abs_r": 2.127,
+        "diff_cm2": [
+          -0.7726,
+          -0.1387,
+          -0.315,
+          0.8593,
+          1.0077
+        ],
+        "weighted_residuals": [
+          -2.127,
+          -0.243,
+          -0.61,
+          1.186,
+          1.435
+        ]
       },
-      "eq2_z4p5_w01p46_horntip": {
+      "eq2_z4p5_w01p46_horntip_sensitivity": {
         "xi_cm": 0.83263,
-        "chi2": 1.59706,
+        "Sw": 1.59706,
         "dof": 4,
-        "p": 0.80932
+        "Sw_over_dof": 0.3993,
+        "rms_cm2": 0.2892,
+        "max_abs_r": 0.746,
+        "diff_cm2": [
+          0.2609,
+          0.3427,
+          -0.3855,
+          0.2367,
+          -0.1669
+        ],
+        "weighted_residuals": [
+          0.718,
+          0.6,
+          -0.746,
+          0.327,
+          -0.238
+        ]
       },
-      "eqS12_z4p5_w01p46_horntip": {
+      "eqS12_z4p5_w01p46_horntip_sensitivity": {
         "xi_cm": 0.71072,
-        "chi2": 1.6216,
+        "Sw": 1.6216,
         "dof": 4,
-        "p": 0.80491
+        "Sw_over_dof": 0.4054,
+        "rms_cm2": 0.33,
+        "max_abs_r": 0.743,
+        "diff_cm2": [
+          -0.2252,
+          0.1005,
+          -0.384,
+          0.4821,
+          0.3222
+        ],
+        "weighted_residuals": [
+          -0.62,
+          0.176,
+          -0.743,
+          0.666,
+          0.459
+        ]
       },
       "eq2_z3p0_free_w0": {
         "xi_cm": 0.77442,
         "w0_cm": 0.42857,
-        "chi2": 0.96301,
+        "Sw": 0.96301,
         "dof": 3,
-        "p": 0.8102
+        "Sw_over_dof": 0.321,
+        "rms_cm2": 0.2539,
+        "max_abs_r": 0.775,
+        "diff_cm2": [
+          0.0134,
+          0.2117,
+          -0.4002,
+          0.3385,
+          0.0513
+        ],
+        "weighted_residuals": [
+          0.037,
+          0.371,
+          -0.775,
+          0.467,
+          0.073
+        ]
       },
       "eq2_w01p46_free_zshift": {
         "xi_cm": 0.77442,
         "z_shift_cm": 4.25767,
-        "chi2": 0.96301,
+        "Sw": 0.96301,
         "dof": 3,
-        "p": 0.8102
+        "Sw_over_dof": 0.321,
+        "rms_cm2": 0.2539,
+        "max_abs_r": 0.775,
+        "diff_cm2": [
+          0.0134,
+          0.2117,
+          -0.4002,
+          0.3385,
+          0.0513
+        ],
+        "weighted_residuals": [
+          0.037,
+          0.371,
+          -0.775,
+          0.467,
+          0.073
+        ]
       },
       "eqS12_w01p46_free_zshift": {
         "xi_cm": 0.77442,
         "z_shift_cm": 4.83849,
-        "chi2": 0.96301,
+        "Sw": 0.96301,
         "dof": 3,
-        "p": 0.8102
+        "Sw_over_dof": 0.321,
+        "rms_cm2": 0.2539,
+        "max_abs_r": 0.775,
+        "diff_cm2": [
+          0.0134,
+          0.2117,
+          -0.4002,
+          0.3385,
+          0.0513
+        ],
+        "weighted_residuals": [
+          0.037,
+          0.371,
+          -0.775,
+          0.467,
+          0.073
+        ]
       },
       "eq2_z3p0_xi_powerlaw": {
         "xi8_cm": 0.54457,
         "eta": 0.76272,
-        "chi2": 1.013,
+        "Sw": 1.013,
         "dof": 3,
-        "p": 0.79811
+        "Sw_over_dof": 0.3377,
+        "rms_cm2": 0.2747,
+        "max_abs_r": 0.605,
+        "diff_cm2": [
+          -0.116,
+          0.3455,
+          -0.2012,
+          0.4121,
+          -0.1848
+        ],
+        "weighted_residuals": [
+          -0.319,
+          0.605,
+          -0.39,
+          0.569,
+          -0.263
+        ]
+      },
+      "affine_equivalence": {
+        "c_cm2": -4.7627,
+        "xi_cm": 0.77442,
+        "w0_equiv_eq2_z3p0_cm": 0.42857,
+        "zshift_equiv_eq2_w01p46_cm": 4.25767,
+        "zshift_equiv_eqS12_w01p46_cm": 4.83849,
+        "delta_zshift_cm": 0.58081,
+        "three_quarter_xi_cm": 0.58081,
+        "fixed_horntip_eq2_equiv_w0sq_cm2": -0.3663,
+        "fixed_horntip_eqS12_equiv_w0_cm": 0.8701
       },
       "xi_eff_by_L_eq2_z3p0": [
         {
           "L_cm": 6.0,
           "xi_eff_cm": 0.41647,
-          "sigma_xi_cm": 0.06505
+          "halfbar_propagated_xi_cm": 0.06505
         },
         {
           "L_cm": 7.0,
           "xi_eff_cm": 0.53799,
-          "sigma_xi_cm": 0.07649
+          "halfbar_propagated_xi_cm": 0.07649
         },
         {
           "L_cm": 8.0,
           "xi_eff_cm": 0.52332,
-          "sigma_xi_cm": 0.05449
+          "halfbar_propagated_xi_cm": 0.05449
         },
         {
           "L_cm": 9.0,
           "xi_eff_cm": 0.63195,
-          "sigma_xi_cm": 0.06372
+          "halfbar_propagated_xi_cm": 0.06372
         },
         {
           "L_cm": 10.0,
           "xi_eff_cm": 0.63178,
-          "sigma_xi_cm": 0.05254
+          "halfbar_propagated_xi_cm": 0.05254
         }
       ]
     },
     "panel_B_fdtd_pec": {
+      "L_cm": [
+        5.0,
+        6.0,
+        8.0,
+        10.0,
+        12.0
+      ],
       "eqS12_z4p5_w0_1p481": {
         "xi_cm": 1.04571,
-        "chi2": 10.62099,
+        "Sw": 10.62099,
         "dof": 4,
-        "p": 0.03117
+        "Sw_over_dof": 2.6552,
+        "rms_cm2": 1.0553,
+        "max_abs_r": 2.011,
+        "diff_cm2": [
+          0.6874,
+          1.6096,
+          0.5758,
+          -1.2041,
+          -0.8507
+        ],
+        "weighted_residuals": [
+          1.781,
+          2.011,
+          0.694,
+          -1.615,
+          -0.56
+        ]
       },
-      "eqS12_z4p5_w0_1p441_fwhm": {
+      "eqS12_z4p5_w0_1p441_fwhm_intensity": {
         "xi_cm": 1.0588,
-        "chi2": 11.93856,
+        "Sw": 11.93856,
         "dof": 4,
-        "p": 0.01781
+        "Sw_over_dof": 2.9846,
+        "rms_cm2": 1.1107,
+        "max_abs_r": 2.073,
+        "diff_cm2": [
+          0.7633,
+          1.6593,
+          0.5731,
+          -1.2591,
+          -0.9581
+        ],
+        "weighted_residuals": [
+          1.978,
+          2.073,
+          0.691,
+          -1.689,
+          -0.631
+        ]
       },
       "eqS12_z4p5_w0_2p038_fwhm_field": {
         "xi_cm": 0.82544,
-        "chi2": 4.59368,
+        "Sw": 4.59368,
         "dof": 4,
-        "p": 0.33158
+        "Sw_over_dof": 1.1484,
+        "rms_cm2": 0.6607,
+        "max_abs_r": 1.661,
+        "diff_cm2": [
+          -0.6411,
+          0.7216,
+          0.5689,
+          -0.33,
+          0.9045
+        ],
+        "weighted_residuals": [
+          -1.661,
+          0.902,
+          0.686,
+          -0.443,
+          0.596
+        ]
       },
       "eqS12_z4p5_free_w0": {
         "xi_cm": 0.89235,
         "w0_cm": 1.8865,
-        "chi2": 3.08322,
+        "Sw": 3.08322,
         "dof": 3,
-        "p": 0.37897
+        "Sw_over_dof": 1.0277,
+        "rms_cm2": 0.6135,
+        "max_abs_r": 1.252,
+        "diff_cm2": [
+          -0.2268,
+          1.0021,
+          0.5817,
+          -0.5847,
+          0.3821
+        ],
+        "weighted_residuals": [
+          -0.588,
+          1.252,
+          0.701,
+          -0.784,
+          0.252
+        ]
       },
       "eqS12_z4p5_xi_powerlaw": {
         "xi8_cm": 1.08539,
         "eta": -0.37749,
-        "chi2": 2.2034,
+        "Sw": 2.2034,
         "dof": 3,
-        "p": 0.53128
+        "Sw_over_dof": 0.7345,
+        "rms_cm2": 0.6556,
+        "max_abs_r": 0.933,
+        "diff_cm2": [
+          -0.1494,
+          0.7466,
+          0.2134,
+          -0.5781,
+          1.0907
+        ],
+        "weighted_residuals": [
+          -0.387,
+          0.933,
+          0.257,
+          -0.775,
+          0.718
+        ]
       },
       "eqS12_z4p5_drop_L5": {
         "xi_cm": 1.02153,
-        "chi2": 7.104,
+        "Sw": 7.104,
         "dof": 3,
-        "p": 0.06866
+        "Sw_over_dof": 2.368,
+        "rms_cm2": 1.0739,
+        "max_abs_r": 2.164,
+        "diff_cm2": [
+          1.7321,
+          0.795,
+          -0.8882,
+          -0.4381
+        ],
+        "weighted_residuals": [
+          2.164,
+          0.958,
+          -1.191,
+          -0.288
+        ]
       },
       "eqS12_z4p5_drop_L5_L6": {
         "xi_cm": 0.99669,
-        "chi2": 2.08313,
+        "Sw": 2.08313,
         "dof": 2,
-        "p": 0.3529
+        "Sw_over_dof": 1.0416,
+        "rms_cm2": 0.6727,
+        "max_abs_r": 1.228,
+        "diff_cm2": [
+          1.019,
+          -0.5649,
+          -0.0153
+        ],
+        "weighted_residuals": [
+          1.228,
+          -0.758,
+          -0.01
+        ]
+      },
+      "affine_equivalence": {
+        "c_cm2": -3.67594,
+        "xi_cm": 0.89235,
+        "w0_equiv_eqS12_z4p5_cm": 1.8865,
+        "zshift_equiv_eqS12_w0_1p481_cm": 3.73528
       },
       "xi_eff_by_L_eqS12_z4p5": [
         {
           "L_cm": 5.0,
           "xi_eff_cm": 1.25402,
-          "sigma_xi_cm": 0.11
+          "halfbar_propagated_xi_cm": 0.11
         },
         {
           "L_cm": 6.0,
           "xi_eff_cm": 1.34432,
-          "sigma_xi_cm": 0.1407
+          "halfbar_propagated_xi_cm": 0.1407
         },
         {
           "L_cm": 8.0,
           "xi_eff_cm": 1.1086,
-          "sigma_xi_cm": 0.09
+          "halfbar_propagated_xi_cm": 0.09
         },
         {
           "L_cm": 10.0,
           "xi_eff_cm": 0.95307,
-          "sigma_xi_cm": 0.05776
+          "halfbar_propagated_xi_cm": 0.05776
         },
         {
           "L_cm": 12.0,
           "xi_eff_cm": 0.99579,
-          "sigma_xi_cm": 0.08937
+          "halfbar_propagated_xi_cm": 0.08937
         }
       ]
     }
